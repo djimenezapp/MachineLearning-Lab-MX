@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.neighbors import NearestNeighbors
+d, _ = NearestNeighbors(n_neighbors=5).fit(X).kneighbors(X)
+k_dist = np.sort(d[:, -1])          # distancia al 4.º vecino (el 1.º es el propio punto)
+print("Percentiles 50, 90, 95, 98 de la 4-distancia:",
+      np.percentile(k_dist, [50, 90, 95, 98]).round(3))
+for eps in [0.05, 0.10, 0.15, 0.25, 0.40]:
+    l = DBSCAN(eps=eps, min_samples=5).fit_predict(X)
+    print(f"eps={eps:.2f}  grupos={len(set(l) - {-1})}  ruido={np.sum(l == -1)}")
+\end{codigo}
+\begin{salida}
+Percentiles 50, 90, 95, 98 de la 4-distancia: [0.07  0.124 0.161 0.385]
+eps=0.05  grupos=22  ruido=287
+eps=0.10  grupos=5  ruido=32
+eps=0.15  grupos=2  ruido=16
+eps=0.25  grupos=1  ruido=11
+eps=0.40  grupos=1  ruido=5
+\end{salida}

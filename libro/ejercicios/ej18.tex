@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con Eps $=1$ y MinPts $=3$, clasifique como núcleo (N), frontera (F) o ruido (R): $1,2,2.5,3,7,8,8.5,15$. ¿Cuántos grupos hay?
+\item Repita el ejercicio anterior con MinPts $=2$.
+\item ¿Por qué un punto frontera puede quedar asignado a grupos distintos según el orden de los datos?
+\item Para $1,2,4,7,8$, calcule la distancia de cada punto a su segundo vecino más cercano (sin contarse a sí mismo).
+\item Aplique la regla del RIQ a $2,3,3,4,5,5,6,30$ (percentiles con interpolación lineal). ¿Qué valores son atípicos?
+\item Si las variables se miden en metros y luego en centímetros, ¿qué debe pasar con Eps para obtener los mismos grupos?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 1 y 2 con \texttt{DBSCAN}.
+\item Grafique la curva de 4-distancias del ejemplo de las lunas y marque Eps $=0.15$.
+\item Genere dos grupos con densidades muy distintas y muestre el problema de un Eps único; pruebe \texttt{HDBSCAN}.
+\item Aplique DBSCAN a Iris estandarizado y reporte grupos, ruido y ARI.
+\item Grafique la fracción de puntos de ruido contra Eps para MinPts $=3,5,10$.
+\item Compare los atípicos de DBSCAN con los de \texttt{IsolationForest} en datos simulados.
+\end{enumerate}

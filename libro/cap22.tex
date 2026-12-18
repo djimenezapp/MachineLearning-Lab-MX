@@ -1,0 +1,60 @@
+\chapter{Redes neuronales multicapa}
+\begin{objetivos}
+\item Describir la arquitectura de un perceptrón multicapa (MLP) y su propagación hacia adelante.
+\item Contar parámetros y relacionarlos con la capacidad del modelo.
+\item Entrenar MLP con scikit-learn usando regularización y paro temprano.
+\end{objetivos}
+
+\section{Arquitectura}
+Un MLP encadena capas. Cada capa $\ell$ aplica una transformación lineal seguida de una función de activación no lineal $g$:
+\[ \vec a^{(0)}=\vec x,\qquad \vec z^{(\ell)}=\vec W^{(\ell)}\vec a^{(\ell-1)}+\vec b^{(\ell)},\qquad \vec a^{(\ell)}=g\big(\vec z^{(\ell)}\big). \]
+La última capa usa una activación acorde a la tarea: identidad en regresión, sigmoide en clasificación binaria y softmax, $\mathrm{softmax}(\vec z)_c=e^{z_c}/\sum_k e^{z_k}$, en multiclase. Sin activaciones no lineales, cualquier número de capas equivaldría a un solo modelo lineal.
+
+Una capa que pasa de $d_{\ell-1}$ a $d_\ell$ neuronas tiene $d_{\ell-1}d_\ell+d_\ell$ parámetros. El \emph{teorema de aproximación universal}~\cite{hornik} establece que una sola capa oculta suficientemente ancha puede aproximar cualquier función continua en un dominio acotado; no dice cuántas neuronas se necesitan ni que el entrenamiento las encuentre.
+
+\section{Ejemplo básico: XOR con pesos elegidos a mano}
+Antes de entrenar, construyamos una red que resuelve XOR con pesos fijos y función escalón. La neurona oculta $h_1$ calcula OR ($x_1+x_2-0.5>0$), $h_2$ calcula AND ($x_1+x_2-1.5>0$) y la salida calcula ``$h_1$ y no $h_2$'' ($h_1-h_2-0.5>0$).
+
+\begin{table}[htbp]\centering\small\caption{Propagación hacia adelante.}
+\begin{tabular}{cccc}\toprule $(x_1,x_2)$ & $(h_1,h_2)$ & $h_1-h_2-0.5$ & Salida\\\midrule
+(0,0)&(0,0)&$-0.5$&0\\(0,1)&(1,0)&0.5&1\\(1,0)&(1,0)&0.5&1\\(1,1)&(1,1)&$-0.5$&0\\\bottomrule\end{tabular}\end{table}
+
+La capa oculta transformó los cuatro puntos en tres: $(0,0)$, $(1,0)$ y $(1,1)$, que sí son separables por una recta. Ésa es la idea central de las capas ocultas.
+
+\cod{22_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: la semilla también es una fuente de variación}
+Entrenamos diez veces el mismo MLP de 4 neuronas ocultas, cambiando solo la semilla, en un problema XOR con ruido (100 casos de entrenamiento y 100 de prueba).
+\cod{22_estadistica}{Exactitud en prueba para diez semillas.}
+\begin{interpretacion}Ocho semillas dan exactitudes de 0.98 a 1.0 y dos quedan atrapadas en mínimos locales (0.49 y 0.57). El intervalo $t$ de la media llega a 1.04, un valor imposible: la distribución es bimodal y la aproximación $t$ no es adecuada. En estos casos conviene reportar la mediana, el número de fallas o un intervalo bootstrap, y entrenar con varias inicializaciones.\end{interpretacion}
+
+\section{XOR resuelto}
+\cod{22_xor}{Un MLP con 4 neuronas ocultas aprende XOR.}
+La red tiene $2\times4+4$ parámetros en la capa oculta y $4\times1+1$ en la de salida: 17 en total. La capa oculta transforma el espacio de modo que las clases se vuelven separables por la capa de salida.
+
+\figura{f22_mlp}{Fronteras de MLP con distinta capacidad en medias lunas simuladas.}
+
+\section{Dígitos manuscritos}
+\cod{22_digits}{Comparación con una referencia lineal en \texttt{digits}.}
+
+\begin{interpretacion}En este conjunto pequeño (1347 imágenes de 8$\times$8 para entrenar), la regresión logística (0.978) supera a ambos MLP. No es una anomalía: con pocos datos y variables bien escaladas, un modelo lineal regularizado es una referencia difícil de vencer. Las redes destacan con muchos datos y entradas con estructura, como imágenes grandes, audio o texto.\end{interpretacion}
+
+\section{Regularización y paro temprano}
+\texttt{alpha} es una penalización $L_2$ sobre los pesos (\emph{weight decay}). \texttt{early\_stopping=True} reserva el 10\,\% del entrenamiento para validación y detiene el entrenamiento cuando el puntaje deja de mejorar durante 10 épocas.
+
+\cod{22_regularizacion}{Efecto de \texttt{alpha}.}
+
+Con \texttt{alpha} pequeño, el paro temprano ya controla el sobreajuste; con \texttt{alpha}$=10$ la red queda subajustada.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Entrenar sin escalar las entradas: el descenso de gradiente se vuelve lento e inestable.
+\item Comparar redes sin una referencia lineal.
+\item Ignorar la semilla: con pocos datos, el resultado cambia con la inicialización. Reporte la media de varias semillas.
+\end{itemize}
+
+\section{Resumen}
+Un MLP compone transformaciones lineales y no lineales. Su capacidad crece con el número de capas y neuronas, y se controla con regularización y paro temprano.
+
+\input{ejercicios/ej22}
+\material{22\_redes\_multicapa.ipynb}

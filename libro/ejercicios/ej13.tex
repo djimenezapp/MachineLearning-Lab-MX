@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule el margen $2/\lVert\vec w\rVert$ para $\vec w=(3,4)$.
+\item Calcule la pérdida bisagra $\max(0,1-yf)$ para $(y,f)=(1,0.3)$, $(-1,0.5)$ y $(1,2)$.
+\item Calcule el kernel RBF entre $(1,2)$ y $(2,4)$ con $\gamma=0.5$.
+\item Calcule el kernel polinomial $(\vec x^\top\vec x'+1)^2$ entre $(1,2)$ y $(3,1)$.
+\item En una dimensión, la clase $-1$ está en $x=-3,-1$ y la $+1$ en $x=2,4$. Obtenga $w$, $b$, la frontera y el margen de la SVM de margen máximo.
+\item Con $\vec w=(1,-1)$ y $b=0.5$, clasifique $(2,1)$ y $(0,2)$ e indique si están dentro del margen.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique el ejercicio 5 con \texttt{SVC(kernel=\"linear\", C=1e6)}.
+\item Repita la búsqueda de $C$ y $\gamma$ con una malla logarítmica más fina y \texttt{RepeatedStratifiedKFold}.
+\item Aplique \texttt{SVC} a Breast Cancer y compárela con la regresión logística mediante una prueba $t$ pareada.
+\item Grafique la frontera para $\gamma=0.01$, 1 y 100 y relaciónela con sesgo y varianza.
+\item Implemente una SVM lineal con descenso de gradiente sobre la pérdida bisagra.
+\item Use \texttt{SVR} en \texttt{diabetes} y compare su $R^2$ con la regresión lineal.
+\end{enumerate}

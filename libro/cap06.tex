@@ -1,0 +1,92 @@
+\setcounter{chapter}{5}
+\chapter{Regresión lineal simple}
+\begin{objetivos}
+\item Formular el modelo lineal simple y la función de pérdida de mínimos cuadrados.
+\item Derivar e implementar los estimadores cerrados de la pendiente y el intercepto.
+\item Evaluar un modelo de regresión con MAE, RMSE y $R^2$ frente a una referencia.
+\item Diagnosticar el ajuste mediante el análisis de residuos.
+\end{objetivos}
+
+\section{El modelo}
+En la regresión lineal simple se supone que una respuesta numérica $y$ depende de una sola variable $x$ mediante
+\[ y=\beta_0+\beta_1x+\varepsilon, \]
+donde $\beta_0$ es el intercepto, $\beta_1$ la pendiente y $\varepsilon$ un término de error con media cero que resume todo lo que $x$ no explica. Con estimaciones $\hat\beta_0,\hat\beta_1$, la predicción es $\hat y=\hat\beta_0+\hat\beta_1x$ y el \emph{residuo} de la observación $i$ es $e_i=y_i-\hat y_i$.
+
+\section{Mínimos cuadrados}
+Los estimadores de mínimos cuadrados ordinarios (MCO) minimizan la suma de cuadrados de los residuos:
+\[ \mathrm{SCR}(\beta_0,\beta_1)=\sum_{i=1}^n\big(y_i-\beta_0-\beta_1x_i\big)^2 . \]
+Al igualar a cero las derivadas parciales se obtienen las \emph{ecuaciones normales}, cuya solución es
+\[ \hat\beta_1=\frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}=r_{xy}\frac{s_y}{s_x},\qquad \hat\beta_0=\bar y-\hat\beta_1\bar x . \]
+La segunda forma muestra que la pendiente es el coeficiente de correlación $r_{xy}$ reescalado por las desviaciones estándar. La recta siempre pasa por el punto $(\bar x,\bar y)$.
+
+\begin{ideaclave}Elevar al cuadrado penaliza mucho los errores grandes. Por eso MCO es sensible a valores atípicos: una sola observación extrema puede cambiar visiblemente la pendiente.\end{ideaclave}
+
+\section{Ejemplo básico: precio de departamentos}
+Antes de usar datos reales, calcularemos a mano una recta con seis departamentos (datos inventados con fines didácticos). Queremos predecir el precio, en millones de pesos, a partir de la superficie en m².
+
+\begin{table}[htbp]\centering\small
+\caption{Cálculos intermedios de mínimos cuadrados ($\bar x=80$, $\bar y=3.3833$).}
+\begin{tabular}{rrrrrr}\toprule
+$x$ (m²) & $y$ (mdp) & $x-\bar x$ & $y-\bar y$ & $(x-\bar x)(y-\bar y)$ & $(x-\bar x)^2$\\\midrule
+45 & 2.4 & $-35$ & $-0.9833$ & 34.417 & 1225\\
+60 & 2.5 & $-20$ & $-0.8833$ & 17.667 & 400\\
+70 & 3.2 & $-10$ & $-0.1833$ & 1.833 & 100\\
+85 & 3.3 & 5 & $-0.0833$ & $-0.417$ & 25\\
+100 & 4.3 & 20 & 0.9167 & 18.333 & 400\\
+120 & 4.6 & 40 & 1.2167 & 48.667 & 1600\\\midrule
+\multicolumn{4}{r}{Sumas} & 120.500 & 3750\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{Paso 1. Pendiente.} $\hat\beta_1=120.5/3750=0.03213$: cada metro cuadrado adicional se asocia con unos 32\,130 pesos más.
+\paragraph{Paso 2. Intercepto.} $\hat\beta_0=\bar y-\hat\beta_1\bar x=3.3833-0.03213(80)=0.8127$.
+\paragraph{Paso 3. Predicción.} Para 90 m²: $\hat y=0.8127+0.03213(90)=3.70$ millones.
+\paragraph{Paso 4. Calidad del ajuste.} Con los residuos se obtiene $R^2=0.94$: la superficie explica casi toda la variación del precio en estos seis casos. Con datos reales rara vez es tan alto, como veremos enseguida.
+
+\cod{06_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: inferencia sobre la pendiente}
+Con seis departamentos, ¿la relación podría ser casualidad? La inferencia clásica responde con el error estándar de la regresión, $s=\sqrt{\mathrm{SCR}/(n-2)}$, y el de la pendiente, $\mathrm{EE}(\hat\beta_1)=s/\sqrt{S_{xx}}$~\cite{bruce}.
+\paragraph{Prueba de hipótesis.} $H_0:\beta_1=0$ (la superficie no se relaciona con el precio). El estadístico $t=\hat\beta_1/\mathrm{EE}(\hat\beta_1)$ sigue una distribución $t$ de Student con $n-2=4$ grados de libertad.
+\paragraph{Intervalo de confianza.} $\hat\beta_1\pm t_{0.975,4}\,\mathrm{EE}(\hat\beta_1)$, con $t_{0.975,4}=2.776$.
+\paragraph{Confianza frente a predicción.} Para 90 m² hay dos intervalos: uno para el precio \emph{promedio} de los departamentos de ese tamaño y otro, más ancho, para \emph{un} departamento concreto, que suma la variabilidad individual:
+\[ \mathrm{EE}_{\text{media}}=s\sqrt{\tfrac1n+\tfrac{(x_0-\bar x)^2}{S_{xx}}},\qquad \mathrm{EE}_{\text{pred}}=s\sqrt{1+\tfrac1n+\tfrac{(x_0-\bar x)^2}{S_{xx}}}. \]
+\cod{06_estadistica}{Error estándar, prueba $t$ e intervalos.}
+\begin{interpretacion}$t=8.10$ con $p=0.0013$: es muy poco probable observar una pendiente así si no hubiera relación. Cada m² vale entre 21\,100 y 43\,200 pesos (IC 95\,\%). El precio medio de los departamentos de 90 m² está entre 3.41 y 4.00 millones, pero un departamento en particular puede costar entre 2.97 y 4.44: el intervalo de predicción es el que importa para tasar una vivienda concreta.\end{interpretacion}
+
+\section{Ejemplo: progresión de la diabetes}
+Usaremos el conjunto \texttt{diabetes} de scikit-learn: 442 pacientes con diez variables clínicas estandarizadas y, como respuesta, una medida cuantitativa de progresión de la enfermedad un año después~\cite{efron}. En este capítulo solo utilizamos el índice de masa corporal (\texttt{bmi}).
+
+\cod{06_datos}{Carga de datos y partición entrenamiento/prueba.}
+\cod{06_formulas}{Estimadores de MCO con las fórmulas cerradas.}
+
+La pendiente parece enorme porque \texttt{bmi} viene estandarizada en una escala muy pequeña (su desviación estándar es cercana a 0.05). Lo que importa es su interpretación: un aumento de 0.01 unidades en \texttt{bmi} se asocia con unas 9.75 unidades más de progresión, en promedio.
+
+\section{Evaluación}
+Para $m$ observaciones de prueba definimos
+\[ \mathrm{MAE}=\frac1m\sum|y_i-\hat y_i|,\quad \mathrm{RMSE}=\sqrt{\frac1m\sum(y_i-\hat y_i)^2},\quad R^2=1-\frac{\sum(y_i-\hat y_i)^2}{\sum(y_i-\bar y)^2}. \]
+MAE y RMSE están en las unidades de la respuesta; $R^2$ compara el modelo contra predecir siempre la media. Un $R^2$ negativo en prueba significa que el modelo es peor que esa referencia.
+
+\cod{06_sklearn}{Ajuste con scikit-learn y comparación con la referencia.}
+
+\begin{interpretacion}Los coeficientes calculados a mano y los de scikit-learn coinciden. La recta reduce el RMSE de 74.9 a 61.5 y explica alrededor del 32\,\% de la variabilidad en prueba. La referencia tiene $R^2$ ligeramente negativo porque la media se calcula con los datos de entrenamiento, no con los de prueba. Un $R^2$ de 0.32 indica que el IMC aporta información, pero que la mayor parte de la variación depende de otros factores.\end{interpretacion}
+
+\section{Diagnóstico con residuos}
+Los supuestos habituales para hacer inferencia sobre $\beta_1$ son: relación lineal, errores independientes, varianza constante (homocedasticidad) y, para intervalos exactos en muestras pequeñas, normalidad. La gráfica de residuos contra predicciones (figura~\ref{fig:f06}) debe parecer una nube sin estructura alrededor de cero.
+
+\cod{06_residuos}{Resumen de residuos en prueba.}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\linewidth]{figuras/f06_simple}
+\caption{Izquierda: recta ajustada sobre \texttt{bmi}. Derecha: residuos de prueba contra predicción; la dispersión aumenta ligeramente con el valor predicho.}\label{fig:f06}\end{figure}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Interpretar la pendiente como efecto causal: el IMC se asocia con la progresión, pero el estudio es observacional.
+\item Extrapolar fuera del rango observado de $x$.
+\item Reportar solo $R^2$ de entrenamiento.
+\item Ignorar patrones en los residuos (curvatura, embudo), que indican que el modelo lineal es insuficiente.
+\end{itemize}
+
+\section{Resumen}
+La regresión simple ajusta una recta minimizando la suma de residuos al cuadrado; sus estimadores tienen forma cerrada. Se evalúa en datos no vistos con MAE, RMSE y $R^2$, siempre frente a una referencia, y se diagnostica con residuos.
+
+\input{ejercicios/ej06}
+\material{06\_regresion\_lineal\_simple.ipynb}

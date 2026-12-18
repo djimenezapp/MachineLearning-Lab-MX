@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import r2_score, mean_squared_error
+from sklearn.model_selection import cross_val_score
+
+modelo = LinearRegression().fit(X_tr, y_tr)
+print("¿Coinciden?", np.allclose(modelo.coef_, beta[1:]))
+pred = modelo.predict(X_te)
+print(f"Prueba: R2 = {r2_score(y_te, pred):.3f}  "
+      f"RMSE = {mean_squared_error(y_te, pred) ** 0.5:.2f}")
+cv = cross_val_score(LinearRegression(), X_tr, y_tr, cv=5, scoring="r2")
+print("R2 en validación cruzada (5):", cv.round(3), "media", round(cv.mean(), 3))
+\end{codigo}
+\begin{salida}
+¿Coinciden? True
+Prueba: R2 = 0.485  RMSE = 53.37
+R2 en validación cruzada (5): [0.529 0.39  0.491 0.611 0.225] media 0.449
+\end{salida}

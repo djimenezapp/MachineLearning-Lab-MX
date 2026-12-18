@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con sensibilidad 0.90 y especificidad 0.95, calcule $P(\text{enfermo}\mid+)$ para prevalencias de 10\,\% y 0.1\,\%.
+\item $P(\text{juega})=0.6$. Si juega: $P(\text{soleado})=4/6$, $P(\text{viento})=2/6$. Si no juega: $1/4$ y $3/4$. Calcule $P(\text{juega}\mid\text{soleado, viento})$.
+\item Una palabra no aparece en una clase que tiene 50 palabras en total; el vocabulario tiene 20 palabras. Calcule su probabilidad con Laplace ($\alpha=1$).
+\item Calcule la densidad normal en $x=5$ con $\mu=4$ y $\sigma=1$.
+\item Clase A: $\mathcal N(0,1)$; clase B: $\mathcal N(3,1)$; probabilidades a priori iguales. Calcule $P(B\mid x=2)$.
+\item El producto de 100 probabilidades de 0.01 es $10^{-200}$. Calcule su logaritmo natural y explique por qué se suman logaritmos.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Implemente Naive Bayes gaussiano con NumPy y compare sus predicciones con \texttt{GaussianNB}.
+\item Amplíe el corpus de opiniones a 40 frases propias y evalúe con validación cruzada.
+\item Compare \texttt{CountVectorizer} con \texttt{TfidfVectorizer} en el corpus ampliado.
+\item Grafique la curva de calibración de \texttt{GaussianNB} en Breast Cancer y compárela con la regresión logística.
+\item Verifique el ejercicio 2 con \texttt{CategoricalNB} construyendo una tabla de 10 registros compatible con los conteos.
+\item Normalice el texto (minúsculas, sin acentos, lematización con spaCy) y repita la clasificación de las dos frases nuevas.
+\end{enumerate}

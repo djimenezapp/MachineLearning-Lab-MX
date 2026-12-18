@@ -1,0 +1,13 @@
+\begin{codigo}
+import numpy as np
+z = np.array([-4.0, -1.0, 0.0, 1.0, 4.0])
+sig = 1 / (1 + np.exp(-z))
+print("sigmoide  :", sig.round(3), " derivada:", (sig * (1 - sig)).round(3))
+print("tanh      :", np.tanh(z).round(3), " derivada:", (1 - np.tanh(z) ** 2).round(3))
+print("ReLU      :", np.maximum(0, z), " derivada:", (z > 0).astype(float))
+\end{codigo}
+\begin{salida}
+sigmoide  : [0.018 0.269 0.5   0.731 0.982]  derivada: [0.018 0.197 0.25  0.197 0.018]
+tanh      : [-0.999 -0.762  0.     0.762  0.999]  derivada: [0.001 0.42  1.    0.42  0.001]
+ReLU      : [0. 0. 0. 1. 4.]  derivada: [0. 0. 0. 1. 1.]
+\end{salida}

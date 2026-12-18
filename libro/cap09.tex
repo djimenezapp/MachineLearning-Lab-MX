@@ -1,0 +1,70 @@
+\chapter{Regresión logística}
+\begin{objetivos}
+\item Modelar la probabilidad de una clase con la función sigmoide.
+\item Entender la entropía cruzada como función de pérdida.
+\item Calcular e interpretar matriz de confusión, precisión, sensibilidad, F1 y AUC-ROC.
+\item Ajustar el umbral de decisión según el costo de cada tipo de error.
+\end{objetivos}
+
+\section{De la recta a la probabilidad}
+Para una respuesta binaria $y\in\{0,1\}$, la regresión logística modela
+\[ P(y=1\mid\vec x)=\sigma(\vec w^\top\vec x+b),\qquad \sigma(z)=\frac{1}{1+e^{-z}} . \]
+La sigmoide (figura~\ref{fig:f09}) transforma cualquier número real en un valor entre 0 y 1. Despejando, $\log\frac{p}{1-p}=\vec w^\top\vec x+b$: el modelo es lineal en el \emph{logaritmo de la razón de momios}. Por eso $e^{w_j}$ se interpreta como el factor por el que se multiplican los momios cuando $x_j$ aumenta una unidad. La frontera de decisión $\vec w^\top\vec x+b=0$ es un hiperplano.
+
+\section{Entropía cruzada}
+Los parámetros se estiman por máxima verosimilitud, lo que equivale a minimizar la entropía cruzada (\emph{log-loss}):
+\[ \mathcal L(\vec w,b)=-\frac1n\sum_{i=1}^n\big[y_i\log p_i+(1-y_i)\log(1-p_i)\big],\qquad \frac{\partial\mathcal L}{\partial\vec w}=\frac1n\sum_i(p_i-y_i)\vec x_i . \]
+La pérdida es convexa, pero no tiene solución cerrada; se minimiza con métodos iterativos (scikit-learn usa L-BFGS por defecto e incluye regularización $L_2$ con $C=1$).
+
+\section{Ejemplo básico: horas de estudio y aprobación}
+Ocho estudiantes reportan sus horas de estudio y si aprobaron (datos inventados). Probemos a mano los parámetros $w=1$ y $b=-4.5$.
+
+\begin{table}[htbp]\centering\small\caption{Probabilidades con $w=1$, $b=-4.5$.}
+\begin{tabular}{rrrr}\toprule Horas & $z=w\,x+b$ & $p=\sigma(z)$ & Aprobó\\\midrule
+1&$-3.5$&0.029&0\\2&$-2.5$&0.076&0\\3&$-1.5$&0.182&0\\4&$-0.5$&0.378&1\\5&0.5&0.622&0\\6&1.5&0.818&1\\7&2.5&0.924&1\\8&3.5&0.971&1\\\bottomrule\end{tabular}\end{table}
+
+\paragraph{Paso 1. Una probabilidad.} Para 6 horas, $z=6-4.5=1.5$ y $p=1/(1+e^{-1.5})=0.818$.
+\paragraph{Paso 2. La pérdida.} Para el estudiante de 4 horas que aprobó, la pérdida es $-\log(0.378)=0.97$; para el de 5 horas que reprobó, $-\log(1-0.622)=0.97$. Son los dos casos peor explicados. El promedio de los ocho es 0.321.
+\paragraph{Paso 3. El ajuste óptimo.} Minimizando la entropía cruzada se obtiene $w=1.282$ y $b=-5.77$. La probabilidad vale 0.5 cuando $wx+b=0$, es decir, en $x=5.77/1.282=4.5$ horas; para 6 horas sube a 0.873. Además, $e^{1.282}=3.6$: cada hora adicional multiplica por 3.6 los momios de aprobar.
+
+\cod{09_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: razón de momios e incertidumbre}
+\cod{09_estadistica}{Errores estándar y pruebas con \texttt{statsmodels}.}
+\begin{interpretacion}La razón de momios estimada es 3.6 por hora, pero su intervalo de confianza de Wald va de 0.67 a 19.5 e incluye el 1 (ningún efecto), con $p=0.14$. En cambio, la prueba de razón de verosimilitud, que compara la devianza del modelo (5.0) con la del modelo sin variables (11.1), da $p=0.014$. Con ocho observaciones la aproximación de Wald es poco confiable, y la de razón de verosimilitud es preferible~\cite{bruce}. La lección: un coeficiente sin su incertidumbre dice poco, y con muestras pequeñas el método de inferencia importa.\end{interpretacion}
+
+\section{Ejemplo: diagnóstico de cáncer de mama}
+El conjunto Breast Cancer Wisconsin contiene 569 tumores descritos por 30 medidas de núcleos celulares. En scikit-learn, $y=1$ es benigno y $y=0$ maligno.
+
+\cod{09_datos}{Datos con partición estratificada.}
+\cod{09_modelo}{Pipeline de estandarización y regresión logística.}
+
+\section{Métricas de clasificación}
+Tomando la clase 1 como positiva, la matriz de confusión cuenta verdaderos negativos (VN), falsos positivos (FP), falsos negativos (FN) y verdaderos positivos (VP)~\cite{tan}:
+\[ \text{Precisión}=\frac{VP}{VP+FP},\quad \text{Sensibilidad}=\frac{VP}{VP+FN},\quad F_1=\frac{2\cdot\text{Prec}\cdot\text{Sens}}{\text{Prec}+\text{Sens}} . \]
+La curva ROC muestra la sensibilidad contra la tasa de falsos positivos para todos los umbrales; el área bajo ella (AUC) es la probabilidad de que un positivo al azar reciba mayor puntaje que un negativo al azar.
+
+\cod{09_metricas}{Métricas en el conjunto de prueba.}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\linewidth]{figuras/f09_logistica}
+\caption{Izquierda: función sigmoide. Derecha: curva ROC en prueba.}\label{fig:f09}\end{figure}
+
+\section{El umbral es una decisión}
+El umbral 0.5 no es obligatorio. En este problema el error grave es declarar benigno un tumor maligno (un falso positivo, dado que la clase positiva es ``benigno'').
+
+\cod{09_umbral}{Efecto del umbral sobre los dos tipos de error.}
+
+\begin{interpretacion}Subir el umbral a 0.95 elimina el único maligno mal clasificado, a cambio de enviar 21 casos benignos a revisión adicional. Cuál umbral es mejor no lo decide el modelo, sino el costo clínico de cada error. Además, elegir el umbral con el conjunto de prueba, como aquí con fines ilustrativos, contamina esa evaluación; en un estudio real se elige con validación.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Reportar solo exactitud cuando las clases están desbalanceadas.
+\item Confundir cuál clase es la positiva: en este conjunto, la positiva es ``benigno''.
+\item Interpretar la probabilidad como calibrada sin verificarlo (\texttt{CalibrationDisplay}).
+\end{itemize}
+
+\section{Resumen}
+La regresión logística produce probabilidades mediante la sigmoide y se ajusta minimizando la entropía cruzada. Su evaluación requiere varias métricas y una elección explícita del umbral según los costos.
+
+\input{ejercicios/ej09}
+\material{09\_regresion\_logistica.ipynb}

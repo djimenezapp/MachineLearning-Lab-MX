@@ -1,0 +1,19 @@
+\begin{codigo}
+from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LassoCV, RidgeCV
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+X_tr, X_te, Y_tr, Y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+alphas = np.logspace(-3, 2, 60)
+lasso = make_pipeline(StandardScaler(), LassoCV(alphas=alphas, cv=5)).fit(X_tr, Y_tr)
+ridge = make_pipeline(StandardScaler(), RidgeCV(alphas=alphas, cv=5)).fit(X_tr, Y_tr)
+print("Lasso alpha:", round(lasso[-1].alpha_, 3), " Ridge alpha:", round(ridge[-1].alpha_, 3))
+print("Coeficientes en cero (Lasso):", list(X.columns[lasso[-1].coef_ == 0]))
+for n, m in [("Lasso", lasso), ("Ridge", ridge)]:
+    print(n, "R2 prueba:", round(m.score(X_te, Y_te), 3))
+\end{codigo}
+\begin{salida}
+Lasso alpha: 0.108  Ridge alpha: 31.012
+Coeficientes en cero (Lasso): ['s3']
+Lasso R2 prueba: 0.487
+Ridge R2 prueba: 0.491
+\end{salida}

@@ -1,0 +1,13 @@
+\begin{codigo}
+from scipy import stats
+scr1 = np.sum((y - np.polyval(np.polyfit(x, y, 1), x)) ** 2)   # modelo reducido (recta)
+scr2 = np.sum((y - np.polyval(np.polyfit(x, y, 2), x)) ** 2)   # modelo completo (parábola)
+gl1, gl2 = 1, len(x) - 3
+F = ((scr1 - scr2) / gl1) / (scr2 / gl2)
+print(f"F = (({scr1:.3f} - {scr2:.3f}) / {gl1}) / ({scr2:.3f} / {gl2}) = {F:.1f}")
+print(f"p = {stats.f.sf(F, gl1, gl2):.4f}")
+\end{codigo}
+\begin{salida}
+F = ((13.915 - 0.114) / 1) / (0.114 / 2) = 241.5
+p = 0.0041
+\end{salida}

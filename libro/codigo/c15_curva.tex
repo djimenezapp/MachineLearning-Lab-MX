@@ -1,0 +1,13 @@
+\begin{codigo}
+from sklearn.model_selection import learning_curve
+tam, tr, va = learning_curve(make_pipeline(StandardScaler(), SVC()), X_tr, y_tr,
+                             train_sizes=[0.1, 0.25, 0.5, 1.0], cv=5)
+for n, a, b in zip(tam, tr.mean(1), va.mean(1)):
+    print(f"n={n:3d}  entrenamiento={a:.3f}  validación={b:.3f}")
+\end{codigo}
+\begin{salida}
+n= 34  entrenamiento=0.971  validación=0.951
+n= 85  entrenamiento=0.988  validación=0.951
+n=170  entrenamiento=0.988  validación=0.969
+n=340  entrenamiento=0.984  validación=0.967
+\end{salida}

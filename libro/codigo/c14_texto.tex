@@ -1,0 +1,21 @@
+\begin{codigo}
+# Corpus mínimo ilustrativo (inventado): opiniones sobre un servicio
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+textos = ["excelente atención y rápido", "muy buen servicio, rápido", "me encantó la atención",
+          "buen trato del personal", "pésimo servicio, muy lento", "lento y caro",
+          "mala atención, no regreso", "caro y malo"]
+etiquetas = [1, 1, 1, 1, 0, 0, 0, 0]          # 1 = positivo, 0 = negativo
+vec = CountVectorizer()
+M = vec.fit_transform(textos)
+clf = MultinomialNB(alpha=1.0).fit(M, etiquetas)    # suavizado de Laplace
+nuevos = ["servicio rápido y buen trato", "atención lenta y cara"]
+print(clf.predict_proba(vec.transform(nuevos)).round(3))
+print("Términos que el modelo ignora en la segunda frase:",
+      [w for w in "atención lenta y cara".split() if w not in vec.vocabulary_])
+\end{codigo}
+\begin{salida}
+[[0.074 0.926]
+ [0.422 0.578]]
+Términos que el modelo ignora en la segunda frase: ['lenta', 'y', 'cara']
+\end{salida}

@@ -1,0 +1,31 @@
+\begin{codigo}
+from sklearn.datasets import make_moons
+X, y = make_moons(n_samples=500, noise=0.2, random_state=0)
+Y = y.reshape(-1, 1)
+rng = np.random.default_rng(0)
+h = 16                                                     # neuronas ocultas
+W1 = rng.normal(0, np.sqrt(2 / 2), (2, h)); b1 = np.zeros(h)       # inicialización He
+W2 = rng.normal(0, np.sqrt(1 / h), (h, 1)); b2 = np.zeros(1)
+def adelante(X):
+    Z1 = X @ W1 + b1; A1 = np.maximum(0, Z1)               # capa oculta ReLU
+    Z2 = A1 @ W2 + b2; A2 = 1 / (1 + np.exp(-Z2))           # salida sigmoide
+    return Z1, A1, A2
+eta, n = 0.5, len(X)
+for epoca in range(2001):
+    Z1, A1, A2 = adelante(X)
+    perdida = -np.mean(Y * np.log(A2 + 1e-12) + (1 - Y) * np.log(1 - A2 + 1e-12))
+    dZ2 = (A2 - Y) / n                                      # dL/dZ2 (sigmoide + entropía cruzada)
+    dW2 = A1.T @ dZ2; db2 = dZ2.sum(0)
+    dZ1 = (dZ2 @ W2.T) * (Z1 > 0)                           # regla de la cadena
+    dW1 = X.T @ dZ1; db1 = dZ1.sum(0)
+    W1 -= eta * dW1; b1 -= eta * db1; W2 -= eta * dW2; b2 -= eta * db2
+    if epoca % 500 == 0:
+        print(f"época {epoca:4d}  pérdida={perdida:.4f}  exactitud={((A2 > .5) == Y).mean():.3f}")
+\end{codigo}
+\begin{salida}
+época    0  pérdida=0.6861  exactitud=0.578
+época  500  pérdida=0.1088  exactitud=0.966
+época 1000  pérdida=0.0809  exactitud=0.972
+época 1500  pérdida=0.0745  exactitud=0.974
+época 2000  pérdida=0.0706  exactitud=0.974
+\end{salida}

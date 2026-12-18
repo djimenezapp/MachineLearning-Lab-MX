@@ -1,0 +1,24 @@
+\begin{codigo}
+# La misma arquitectura con PyTorch (preinstalado en Google Colab)
+try:
+    import torch, torch.nn as nn
+    torch.manual_seed(0)
+    red = nn.Sequential(nn.Conv2d(1, 16, 3), nn.ReLU(), nn.MaxPool2d(2),
+                        nn.Flatten(), nn.Linear(16 * 3 * 3, 10))
+    Xt = torch.tensor(X_tr, dtype=torch.float32).unsqueeze(1)
+    yt = torch.tensor(y_tr)
+    opt = torch.optim.SGD(red.parameters(), lr=0.05)
+    for epoca in range(30):
+        for idx in torch.randperm(len(Xt)).split(32):
+            opt.zero_grad()
+            nn.functional.cross_entropy(red(Xt[idx]), yt[idx]).backward()
+            opt.step()
+    with torch.no_grad():
+        pred = red(torch.tensor(X_te, dtype=torch.float32).unsqueeze(1)).argmax(1)
+    print("Exactitud PyTorch:", (pred.numpy() == y_te).mean().round(3))
+except ImportError:
+    print("PyTorch no está instalado en este entorno; ejecute esta celda en Google Colab.")
+\end{codigo}
+\begin{salida}
+PyTorch no está instalado en este entorno; ejecute esta celda en Google Colab.
+\end{salida}

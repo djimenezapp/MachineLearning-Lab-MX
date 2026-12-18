@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con los datos $x=(1,2,3,4,5)$ y $y=(2,4,5,4,5)$, construya la tabla de cálculos intermedios y obtenga $\hat\beta_0$ y $\hat\beta_1$.
+\item Con el modelo del ejercicio anterior, calcule los cinco residuos, la SCR y el $R^2$.
+\item Use el mismo modelo para predecir $y$ en $x=6$ y en $x=20$. ¿Cuál de las dos predicciones es una extrapolación riesgosa y por qué?
+\item Una muestra tiene $r_{xy}=0.8$, $s_x=2$, $s_y=5$, $\bar x=10$ y $\bar y=30$. Obtenga la recta de regresión sin usar los datos originales.
+\item Para $y=(3,5,7)$ y $\hat y=(2,5,9)$, calcule MAE y RMSE. ¿Por qué el RMSE es mayor?
+\item Con los datos del ejercicio 1, calcule $s$, $\mathrm{EE}(\hat\beta_1)$ y el estadístico $t$. Con $t_{0.975,3}=3.182$, ¿se rechaza $H_0:\beta_1=0$ al 5\,\%?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 1 y 2 con NumPy y con \texttt{LinearRegression}.
+\item Repita el ejemplo de \texttt{diabetes} con la variable \texttt{s5} y compare MAE, RMSE y $R^2$ de prueba con los de \texttt{bmi}.
+\item Agregue al entrenamiento un punto con \texttt{bmi}$=0.15$ y respuesta 25 y mida cuánto cambia $\hat\beta_1$.
+\item Simule 1000 muestras de tamaño 30 de $y=2+0.5x+\varepsilon$, $\varepsilon\sim\mathcal N(0,1)$; grafique la distribución de $\hat\beta_1$ y compare su desviación estándar con el error estándar teórico.
+\item Grafique los residuos del modelo con \texttt{bmi}: contra la predicción, en un histograma y en un diagrama QQ (\texttt{scipy.stats.probplot}). Comente si se cumplen los supuestos.
+\item Escriba una función \texttt{regresion\_simple(x, y)} que devuelva $\hat\beta_0$, $\hat\beta_1$, $R^2$ y el intervalo de confianza de la pendiente, y pruébela con el ejemplo de los departamentos.
+\end{enumerate}

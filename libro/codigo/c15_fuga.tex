@@ -1,0 +1,20 @@
+\begin{codigo}
+# Fuga de información: seleccionar variables ANTES de la validación cruzada
+import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+rng = np.random.default_rng(0)
+X = rng.normal(size=(100, 5000))             # ruido puro
+y = rng.integers(0, 2, 100)                  # etiquetas al azar
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+X_sel = SelectKBest(f_classif, k=20).fit_transform(X, y)      # ¡incorrecto!
+mal = cross_val_score(LogisticRegression(max_iter=1000), X_sel, y, cv=cv).mean()
+bien = cross_val_score(make_pipeline(SelectKBest(f_classif, k=20),
+                       LogisticRegression(max_iter=1000)), X, y, cv=cv).mean()
+print(f"Selección fuera del pipeline: {mal:.3f}   dentro del pipeline: {bien:.3f}")
+\end{codigo}
+\begin{salida}
+Selección fuera del pipeline: 0.870   dentro del pipeline: 0.500
+\end{salida}

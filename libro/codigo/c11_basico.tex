@@ -1,0 +1,25 @@
+\begin{codigo}
+import numpy as np, pandas as pd
+datos = pd.DataFrame({
+    "asistencia": ["alta", "alta", "alta", "alta", "alta", "baja", "baja", "baja", "baja", "baja"],
+    "tareas":     ["sí", "sí", "sí", "sí", "no", "sí", "no", "no", "no", "sí"],
+    "aprueba":    ["sí", "sí", "sí", "sí", "no", "sí", "no", "no", "no", "no"]})
+def gini(s):
+    p = s.value_counts(normalize=True); return 1 - (p ** 2).sum()
+print("Gini del nodo raíz:", round(gini(datos.aprueba), 3))
+for var in ["asistencia", "tareas"]:
+    total = 0
+    for valor, grupo in datos.groupby(var):
+        g = gini(grupo.aprueba); total += len(grupo) / len(datos) * g
+        print(f"  {var}={valor}: {grupo.aprueba.value_counts().to_dict()}  Gini={g:.3f}")
+    print(f"{var}: Gini ponderado={total:.3f}  reducción={gini(datos.aprueba) - total:.3f}")
+\end{codigo}
+\begin{salida}
+Gini del nodo raíz: 0.5
+  asistencia=alta: {'sí': 4, 'no': 1}  Gini=0.320
+  asistencia=baja: {'no': 4, 'sí': 1}  Gini=0.320
+asistencia: Gini ponderado=0.320  reducción=0.180
+  tareas=no: {'no': 4}  Gini=0.000
+  tareas=sí: {'sí': 5, 'no': 1}  Gini=0.278
+tareas: Gini ponderado=0.167  reducción=0.333
+\end{salida}

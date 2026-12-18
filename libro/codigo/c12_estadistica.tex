@@ -1,0 +1,13 @@
+\begin{codigo}
+# Bootstrap: intervalo de confianza para la exactitud media de 5 pliegues
+exactitudes = np.array([0.95, 0.93, 0.97, 0.94, 0.96])
+rng = np.random.default_rng(0)
+medias = [rng.choice(exactitudes, 5, replace=True).mean() for _ in range(10000)]
+print(f"media={exactitudes.mean():.3f}  EE bootstrap={np.std(medias, ddof=1):.4f}  "
+      f"IC95 percentil=[{np.percentile(medias, 2.5):.3f}, {np.percentile(medias, 97.5):.3f}]")
+print(f"EE clásico s/sqrt(n) = {exactitudes.std(ddof=1) / np.sqrt(5):.4f}")
+\end{codigo}
+\begin{salida}
+media=0.950  EE bootstrap=0.0063  IC95 percentil=[0.938, 0.962]
+EE clásico s/sqrt(n) = 0.0071
+\end{salida}

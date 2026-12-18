@@ -1,0 +1,21 @@
+\begin{codigo}
+import numpy as np
+from sklearn.naive_bayes import BernoulliNB
+# columnas: contiene "gratis", contiene "reunión"
+X = np.array([[1, 0], [1, 0], [1, 1], [0, 0],     # spam
+              [0, 1], [0, 1], [1, 1], [0, 0]])    # no spam
+y = np.array([1, 1, 1, 1, 0, 0, 0, 0])
+nuevo = [1, 0]                                    # "gratis" sí, "reunión" no
+for c, nombre in [(1, "spam"), (0, "no spam")]:
+    Xc = X[y == c]; n = len(Xc)
+    pg = (Xc[:, 0].sum() + 1) / (n + 2)           # Laplace en variables binarias
+    pr = (Xc[:, 1].sum() + 1) / (n + 2)
+    print(f"{nombre:8s} P(gratis=1)={pg:.3f}  P(reunión=1)={pr:.3f}  "
+          f"puntaje = 0.5 x {pg:.3f} x {1 - pr:.3f} = {0.5 * pg * (1 - pr):.4f}")
+print("BernoulliNB:", BernoulliNB(alpha=1).fit(X, y).predict_proba([nuevo]).round(4), "(no spam, spam)")
+\end{codigo}
+\begin{salida}
+spam     P(gratis=1)=0.667  P(reunión=1)=0.333  puntaje = 0.5 x 0.667 x 0.667 = 0.2222
+no spam  P(gratis=1)=0.333  P(reunión=1)=0.667  puntaje = 0.5 x 0.333 x 0.333 = 0.0556
+BernoulliNB: [[0.2 0.8]] (no spam, spam)
+\end{salida}

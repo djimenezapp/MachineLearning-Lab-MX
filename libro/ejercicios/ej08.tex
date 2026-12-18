@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Escriba las variables que genera \texttt{PolynomialFeatures(degree=2)} para $(x_1,x_2)=(2,3)$.
+\item ¿Cuántas columnas (incluida la constante) produce un polinomio de grado 2 con $p=10$ variables?
+\item Para $\vec\beta=(3,-4)$ calcule las penalizaciones $\lVert\vec\beta\rVert_2^2$ y $\lVert\vec\beta\rVert_1$.
+\item Con una variable centrada, $\sum z_cy_c=20$ y $\sum z_c^2=10$. Calcule $\hat\beta$ de Ridge para $\lambda=0,10,30$.
+\item Un modelo reducido tiene SCR $=50$ y uno completo, con $q=2$ parámetros más, SCR $=30$; el completo tiene $n-p-1=20$ grados de libertad. Calcule $F$.
+\item Si en un punto $\text{sesgo}^2=0.04$, $\mathrm{Var}=0.09$ y $\sigma^2=0.25$, ¿cuál es el error esperado? ¿Qué término no puede reducir ningún modelo?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Grafique el ECM de validación cruzada contra el grado (1 a 15) con los datos simulados del capítulo.
+\item Use \texttt{ElasticNetCV} en \texttt{diabetes} y compare el número de coeficientes nulos con Lasso.
+\item Implemente la solución cerrada de Ridge y compárela con \texttt{Ridge(fit\_intercept=False)}.
+\item Repita el experimento polinomial con 200 puntos. ¿Qué pasa con el sobreajuste de grado 15?
+\item Grafique la trayectoria de Ridge (coeficientes contra $\lambda$) y compárela con la de Lasso.
+\item Simule 200 conjuntos de entrenamiento y estime por separado el sesgo y la varianza de los polinomios de grado 1, 3 y 15 en $x=0.5$.
+\end{enumerate}

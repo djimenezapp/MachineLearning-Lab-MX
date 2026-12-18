@@ -1,0 +1,20 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con VN $=90$, FP $=10$, FN $=20$ y VP $=30$, calcule exactitud, precisión, sensibilidad, $F_1$ y exactitud balanceada.
+\item Con 100 observaciones (30\,\% positivas) y validación cruzada estratificada de 5 pliegues, ¿cuántas observaciones y cuántos positivos tiene cada pliegue de validación?
+\item Calcule el intervalo de Wilson al 95\,\% para 45 aciertos de 50.
+\item En la prueba de McNemar, $b=12$ y $c=4$. Calcule el valor $p$ exacto (bilateral).
+\item Se prueban 10 configuraciones con $\alpha=0.05$. Calcule la probabilidad de al menos un falso positivo y el umbral de Bonferroni.
+\item ¿Cuántos casos de prueba se necesitan para estimar una exactitud cercana a 0.80 con margen $\pm0.03$ al 95\,\%?
+\item Puntajes de positivos: 0.9 y 0.6; de negativos: 0.7 y 0.2. Calcule el AUC como proporción de pares bien ordenados.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Repita el experimento de fuga con 5, 50 y 200 variables seleccionadas.
+\item Compare \texttt{GridSearchCV} y \texttt{RandomizedSearchCV} (20 iteraciones) en tiempo y resultado.
+\item Use \texttt{GroupKFold} en datos simulados con 5 registros por persona y compare con \texttt{KFold}.
+\item Elija por validación cruzada el umbral que maximiza $F_1$ en el problema desbalanceado.
+\item Use \texttt{permutation\_test\_score} para obtener un valor $p$ de la exactitud de un modelo en Breast Cancer.
+\item Implemente la prueba de McNemar y compare la SVM con la regresión logística en el conjunto de prueba de Breast Cancer.
+\end{enumerate}

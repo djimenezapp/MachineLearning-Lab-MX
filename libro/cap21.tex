@@ -1,0 +1,62 @@
+\chapter{El perceptrón}
+\begin{objetivos}
+\item Describir el perceptrón como un clasificador lineal con umbral.
+\item Implementar la regla de aprendizaje de Rosenblatt.
+\item Comprender el teorema de convergencia y la limitación del problema XOR.
+\end{objetivos}
+
+\section{Una neurona artificial}
+El perceptrón~\cite{rosenblatt} calcula una suma ponderada de sus entradas y aplica una función escalón:
+\[ \hat y=\operatorname{signo}(\vec w^\top\vec x+b)\in\{-1,+1\}. \]
+Geométricamente, $\vec w$ es perpendicular a la frontera $\vec w^\top\vec x+b=0$ y $b$ la desplaza. Es el bloque básico de las redes neuronales.
+
+\section{Regla de aprendizaje}
+Se recorren los ejemplos; cuando uno está mal clasificado, es decir, $y_i(\vec w^\top\vec x_i+b)\le0$, se actualiza
+\[ \vec w\leftarrow\vec w+\eta\,y_i\vec x_i,\qquad b\leftarrow b+\eta\,y_i , \]
+con tasa de aprendizaje $\eta>0$. La actualización acerca la frontera al lado correcto del punto. Si los datos son linealmente separables, el \emph{teorema de convergencia} garantiza que el algoritmo encuentra un separador en un número finito de actualizaciones; si no lo son, nunca se detiene por sí mismo.
+
+\cod{21_perceptron}{Perceptrón con NumPy.}
+
+\section{Ejemplo básico: aprender OR a mano}
+Entrenamos la función OR con $\eta=1$, $\vec w=(0,0)$ y $b=0$. Recuerde que se actualiza cuando $y(\vec w^\top\vec x+b)\le0$.
+
+\begin{table}[htbp]\centering\small\caption{Primera época.}
+\begin{tabular}{ccrcl}\toprule $\vec x$ & $y$ & $\vec w^\top\vec x+b$ & ¿Error? & Nuevos $\vec w$, $b$\\\midrule
+(0,0)&$-1$&0&sí&$\vec w=(0,0)$, $b=-1$\\
+(0,1)&$+1$&$-1$&sí&$\vec w=(0,1)$, $b=0$\\
+(1,0)&$+1$&0&sí&$\vec w=(1,1)$, $b=1$\\
+(1,1)&$+1$&3&no&sin cambio\\\bottomrule\end{tabular}\end{table}
+
+El primer renglón muestra que, con salida exactamente cero, también se corrige. Después de seis épocas, sin errores en la última, el perceptrón termina con $\vec w=(2,2)$ y $b=-1$: la frontera $2x_1+2x_2-1=0$ deja solo a $(0,0)$ del lado negativo.
+
+\cod{21_basico}{Traza completa del entrenamiento.}
+
+\subsection{Lectura estadística: el número de épocas es una variable aleatoria}
+Si los datos se barajan en cada época, el número de épocas hasta converger cambia de una ejecución a otra. Repetir el experimento muchas veces permite describir su distribución con media, desviación estándar y frecuencias.
+\cod{21_estadistica}{Distribución del número de épocas en 1000 repeticiones del aprendizaje de OR.}
+La mediana es 6 épocas, pero en el 2\,\% de las repeticiones se necesitaron 8. Reportar un solo resultado de un algoritmo con componentes aleatorios es reportar una observación de una distribución.
+
+\section{AND y XOR}
+\cod{21_and}{Las funciones lógicas AND y XOR.}
+\figura[0.8]{f21_perceptron}{AND admite una recta separadora (la encontrada: $x_1+x_2=2$); XOR no.}
+
+\begin{interpretacion}AND converge en 11 épocas con $\vec w=(0.2,0.2)$ y $b=-0.4$: solo $(1,1)$ supera el umbral. En XOR el perceptrón sigue cometiendo errores después de 100 épocas y termina en una solución degenerada, porque ninguna recta separa $\{(0,1),(1,0)\}$ de $\{(0,0),(1,1)\}$. Minsky y Papert~\cite{minsky} subrayaron esta limitación, que se supera con capas ocultas (capítulo~22).\end{interpretacion}
+
+\section{Un caso real separable}
+\cod{21_iris}{Setosa frente a versicolor con dos medidas estandarizadas.}
+
+\section{Relación con otros modelos}
+El perceptrón es un clasificador lineal, como la regresión logística y la SVM lineal. Se diferencian en la pérdida: el perceptrón solo corrige errores, la logística minimiza la entropía cruzada y produce probabilidades, y la SVM maximiza el margen. Por eso el perceptrón no elige entre los muchos separadores posibles: el resultado depende del orden de los datos.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Esperar convergencia con datos no separables (use un límite de épocas o el perceptrón promediado).
+\item Olvidar el sesgo $b$, que obliga a la frontera a pasar por el origen.
+\item No barajar los datos entre épocas.
+\end{itemize}
+
+\section{Resumen}
+El perceptrón aprende un separador lineal corrigiendo errores. Converge si los datos son separables, pero no puede representar funciones como XOR.
+
+\input{ejercicios/ej21}
+\material{21\_perceptron.ipynb}

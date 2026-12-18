@@ -1,0 +1,11 @@
+\begin{codigo}
+nucleo = np.zeros(len(X), bool); nucleo[db.core_sample_indices_] = True
+ruido = db.labels_ == -1
+print("Grupos:", len(set(db.labels_) - {-1}), " núcleo:", nucleo.sum(),
+      " frontera:", (~nucleo & ~ruido).sum(), " ruido:", ruido.sum())
+print("De los 20 puntos añadidos, marcados como ruido:", ruido[400:].sum())
+\end{codigo}
+\begin{salida}
+Grupos: 2  núcleo: 394  frontera: 10  ruido: 16
+De los 20 puntos añadidos, marcados como ruido: 15
+\end{salida}

@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Para los puntos $(1,2),(2,3),(3,3),(4,5),(5,5)$ calcule la matriz de covarianza y sus valores propios.
+\item Con valores propios $4,2,1,1$, calcule la varianza explicada por cada componente y la acumulada.
+\item La primera componente tiene dirección $(0.6,0.8)$. Calcule la puntuación del punto centrado $(2,1)$.
+\item Dos variables estandarizadas tienen correlación $r=0.6$. ¿Cuáles son los valores propios de la matriz de correlación y qué proporción explica PC1?
+\item Con valores propios $5,2,1.5,1,0.5$, ¿cuántas componentes se necesitan para explicar al menos 90\,\%?
+\item Si se conservan las dos primeras de las componentes del ejercicio anterior, ¿cuál es el error cuadrático de reconstrucción total?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique el ejercicio 1 con \texttt{PCA} de scikit-learn.
+\item Interprete las cargas (\texttt{components\_}) de las dos primeras componentes de \texttt{wine}.
+\item Reconstruya una imagen de \texttt{digits} con 5, 10 y 20 componentes (\texttt{inverse\_transform}).
+\item Compare PCA y t-SNE para visualizar \texttt{digits}.
+\item Use \texttt{GridSearchCV} para elegir el número de componentes en un pipeline PCA + regresión logística.
+\item Compare el resultado de PCA sobre la matriz de covarianza y sobre la de correlación en \texttt{wine}.
+\end{enumerate}

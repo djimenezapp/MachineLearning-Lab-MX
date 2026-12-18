@@ -1,0 +1,25 @@
+\begin{codigo}
+from scipy import stats
+from math import comb
+# 1) Intervalo de confianza de la exactitud del ejemplo básico (8 de 10)
+ic = stats.binomtest(8, 10).proportion_ci(method="wilson")
+print(f"exactitud 0.80  IC95 Wilson=[{ic.low:.3f}, {ic.high:.3f}]")
+# 2) Prueba de McNemar: dos modelos sobre los mismos 200 casos
+#    b = casos que solo acierta A, c = casos que solo acierta B
+b, c = 15, 5
+p = sum(comb(b + c, k) for k in range(0, min(b, c) + 1)) * 2 / 2 ** (b + c)
+print(f"McNemar exacta: b={b}, c={c}, p={min(p, 1):.4f}")
+# 3) Pruebas múltiples: probar 20 configuraciones al azar con alfa=0.05
+alfa, m = 0.05, 20
+print(f"P(al menos un falso positivo) = 1-(1-{alfa})^{m} = {1 - (1 - alfa) ** m:.3f}  "
+      f"umbral de Bonferroni = {alfa / m:.4f}")
+# 4) Tamaño de prueba para estimar una exactitud de ~0.90 con margen ±0.02 (95 %)
+p0, e = 0.90, 0.02
+print(f"n necesario = 1.96^2 p(1-p)/e^2 = {1.96 ** 2 * p0 * (1 - p0) / e ** 2:.0f} casos")
+\end{codigo}
+\begin{salida}
+exactitud 0.80  IC95 Wilson=[0.490, 0.943]
+McNemar exacta: b=15, c=5, p=0.0414
+P(al menos un falso positivo) = 1-(1-0.05)^20 = 0.642  umbral de Bonferroni = 0.0025
+n necesario = 1.96^2 p(1-p)/e^2 = 864 casos
+\end{salida}

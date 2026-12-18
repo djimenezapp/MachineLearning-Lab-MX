@@ -1,0 +1,22 @@
+\begin{codigo}
+import numpy as np
+x = np.array([-2., -1., 0., 1., 2.])
+y = np.array([4.2, 0.8, 0.1, 1.1, 3.8])
+for g in [1, 2]:
+    c = np.polyfit(x, y, g)
+    print(f"grado {g}: coeficientes {c.round(3)}  SCR={np.sum((y - np.polyval(c, x)) ** 2):.3f}")
+# Ridge con una variable centrada, sin intercepto: b = Sxy / (Sxx + lambda)
+xc, yc = x - x.mean(), y - y.mean()
+z = x ** 2; zc = z - z.mean()
+Sxy, Sxx = np.sum(zc * yc), np.sum(zc ** 2)
+for lam in [0, 1, 10, 100]:
+    print(f"lambda={lam:3d}: b = {Sxy:.2f} / ({Sxx:.0f} + {lam}) = {Sxy / (Sxx + lam):.4f}")
+\end{codigo}
+\begin{salida}
+grado 1: coeficientes [-0.05  2.  ]  SCR=13.915
+grado 2: coeficientes [ 0.993 -0.05   0.014]  SCR=0.114
+lambda=  0: b = 13.90 / (14 + 0) = 0.9929
+lambda=  1: b = 13.90 / (14 + 1) = 0.9267
+lambda= 10: b = 13.90 / (14 + 10) = 0.5792
+lambda=100: b = 13.90 / (14 + 100) = 0.1219
+\end{salida}

@@ -1,0 +1,12 @@
+\begin{codigo}
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+Xi, yi = load_iris(return_X_y=True)
+for nombre, Z in [("original", Xi), ("estandarizado", StandardScaler().fit_transform(Xi))]:
+    km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(Z)
+    print(f"Iris {nombre:13s} ARI respecto a especies = {adjusted_rand_score(yi, km.labels_):.3f}")
+\end{codigo}
+\begin{salida}
+Iris original      ARI respecto a especies = 0.730
+Iris estandarizado ARI respecto a especies = 0.620
+\end{salida}

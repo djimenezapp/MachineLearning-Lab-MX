@@ -1,0 +1,17 @@
+\begin{codigo}
+from sklearn.datasets import load_digits
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+Xd, yd = load_digits(return_X_y=True)             # 1797 imágenes de 8x8 = 64 variables
+for k in [2, 10, 20, 40, 64]:
+    m = make_pipeline(StandardScaler(), PCA(n_components=k), LogisticRegression(max_iter=3000))
+    print(f"componentes={k:2d}  exactitud CV={cross_val_score(m, Xd, yd, cv=5).mean():.3f}")
+\end{codigo}
+\begin{salida}
+componentes= 2  exactitud CV=0.535
+componentes=10  exactitud CV=0.840
+componentes=20  exactitud CV=0.899
+componentes=40  exactitud CV=0.914
+componentes=64  exactitud CV=0.920
+\end{salida}

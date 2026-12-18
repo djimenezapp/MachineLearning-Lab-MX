@@ -1,0 +1,10 @@
+\begin{codigo}
+# Regla del rango intercuartílico (diagrama de caja) frente a DBSCAN
+q1, q3 = np.percentile(x, [25, 75]); riq = q3 - q1
+print(f"Q1={q1:.3f}  Q3={q3:.3f}  RIQ={riq:.3f}  límites=[{q1 - 1.5 * riq:.2f}, {q3 + 1.5 * riq:.2f}]")
+print("Atípicos según el RIQ:", x[(x < q1 - 1.5 * riq) | (x > q3 + 1.5 * riq)])
+\end{codigo}
+\begin{salida}
+Q1=2.050  Q3=8.225  RIQ=6.175  límites=[-7.21, 17.49]
+Atípicos según el RIQ: []
+\end{salida}

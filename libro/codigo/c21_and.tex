@@ -1,0 +1,11 @@
+\begin{codigo}
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+for nombre, y in [("AND", np.array([-1, -1, -1, 1])), ("XOR", np.array([-1, 1, 1, -1]))]:
+    p = Perceptron(epocas=100).fit(X, y)
+    print(f"{nombre}: épocas={len(p.errores):3d}  errores última época={p.errores[-1]}  "
+          f"predicción={p.predict(X)}  w={p.w.round(2)}  b={p.b:.2f}")
+\end{codigo}
+\begin{salida}
+AND: épocas= 11  errores última época=0  predicción=[-1 -1 -1  1]  w=[0.2 0.2]  b=-0.40
+XOR: épocas=100  errores última época=3  predicción=[-1 -1 -1 -1]  w=[0. 0.]  b=-0.10
+\end{salida}

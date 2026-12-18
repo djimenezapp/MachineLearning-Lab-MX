@@ -1,0 +1,57 @@
+\chapter{Máquinas de soporte vectorial}
+\begin{objetivos}
+\item Plantear el problema de margen máximo y su versión con margen suave.
+\item Comprender el truco del kernel.
+\item Ajustar $C$ y $\gamma$ de una SVM con kernel RBF.
+\end{objetivos}
+
+\section{Margen máximo}
+Para clases $y_i\in\{-1,+1\}$ linealmente separables existen muchos hiperplanos $\vec w^\top\vec x+b=0$ que las separan. La SVM elige el que maximiza el \emph{margen}, la distancia al punto más cercano, que vale $2/\lVert\vec w\rVert$~\cite{cortes}:
+\[ \min_{\vec w,b}\ \tfrac12\lVert\vec w\rVert^2\quad\text{sujeto a}\quad y_i(\vec w^\top\vec x_i+b)\ge1 . \]
+Solo los puntos sobre el margen, los \emph{vectores de soporte}, determinan la solución.
+
+\section{Ejemplo básico: el margen en una dimensión}
+Cuatro puntos en una recta: $x=1,2$ de la clase $-1$ y $x=4,5$ de la clase $+1$. Cualquier umbral entre 2 y 4 separa las clases; el de margen máximo está a la mitad, en $x=3$.
+
+\paragraph{Paso 1. Restricciones activas.} Los puntos más cercanos a la frontera, $x=2$ y $x=4$, deben cumplir la restricción con igualdad: $-(2w+b)=1$ y $4w+b=1$.
+\paragraph{Paso 2. Resolver.} Restando, $2w=2$, así que $w=1$ y $b=-3$. La frontera es $x=-b/w=3$ y el margen, $2/|w|=2$.
+\paragraph{Paso 3. Vectores de soporte.} Para $x=1$ y $x=5$, $y_i(wx_i+b)=2>1$: no tocan el margen y moverlos (sin cruzarlo) no cambiaría la solución. Solo $x=2$ y $x=4$ son vectores de soporte.
+
+\cod{13_basico}{Verificación con \texttt{SVC} lineal.}
+
+\subsection{Lectura estadística: ¿un modelo es mejor que otro?}
+En el ejemplo con medias lunas, la SVM RBF supera a la lineal. ¿La diferencia es real? Si ambos modelos se evalúan en los \emph{mismos} pliegues, las diferencias por pliegue $d_i$ forman datos pareados, y se puede usar una prueba $t$ pareada, $t=\bar d/(s_d/\sqrt k)$, o una prueba de permutación que cambia al azar el signo de cada $d_i$~\cite{bruce}.
+\cod{13_estadistica}{Prueba $t$ pareada y de permutación sobre 10 pliegues.}
+Ambas pruebas indican una ventaja clara de RBF (7.5 puntos en promedio). Una advertencia: los pliegues comparten datos de entrenamiento, por lo que las diferencias no son independientes y la prueba $t$ tiende a ser optimista; existen correcciones como la de Nadeau y Bengio~\cite{nadeau} o el diseño $5\times2$ de Dietterich~\cite{dietterich}.
+
+\section{Margen suave}
+Con datos que se traslapan se introducen holguras $\xi_i\ge0$:
+\[ \min\ \tfrac12\lVert\vec w\rVert^2+C\sum_i\xi_i\quad\text{s.a.}\quad y_i(\vec w^\top\vec x_i+b)\ge1-\xi_i . \]
+Equivale a minimizar la pérdida bisagra $\max(0,1-y_if(\vec x_i))$ más una regularización. Un $C$ grande castiga los errores y estrecha el margen (menos sesgo, más varianza); un $C$ pequeño tolera errores.
+
+\section{El truco del kernel}
+En la formulación dual, los datos aparecen solo como productos internos $\vec x_i^\top\vec x_j$. Si se sustituyen por una función kernel $K(\vec x_i,\vec x_j)=\phi(\vec x_i)^\top\phi(\vec x_j)$, la SVM encuentra un hiperplano en un espacio transformado sin calcular $\phi$ explícitamente. Los más comunes son el polinomial, $(\gamma\,\vec x^\top\vec x'+r)^d$, y el RBF, $\exp(-\gamma\lVert\vec x-\vec x'\rVert^2)$. En el RBF, $\gamma$ controla el alcance de la influencia de cada punto: valores grandes producen fronteras muy irregulares.
+
+\section{Ejemplo: medias lunas}
+\cod{13_datos}{400 observaciones simuladas.}
+\cod{13_kernels}{Tres kernels con $C=1$.}
+\figura{f13_svm}{Fronteras de una SVM lineal y una con kernel RBF. Los círculos marcan los vectores de soporte.}
+
+\cod{13_malla}{Búsqueda en malla de $C$ y $\gamma$.}
+\cod{13_tabla}{Exactitud media de validación para cada combinación.}
+
+\begin{interpretacion}La búsqueda en malla eligió $C=100$, $\gamma=1$ (0.927 en validación), pero en prueba obtuvo 0.89, menos que la SVM RBF por defecto (0.95). No es una contradicción: la tabla muestra una meseta amplia de combinaciones entre 0.91 y 0.93, y con 100 observaciones de prueba cada una vale un punto porcentual. La validación cruzada elige bien en promedio, no garantiza el mejor resultado en una partición concreta.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No estandarizar: el kernel RBF depende de distancias.
+\item Buscar $C$ y $\gamma$ en escala lineal en lugar de logarítmica.
+\item Usar SVM con kernel en cientos de miles de registros: el costo crece entre cuadrática y cúbicamente con $n$.
+\item Usar \texttt{decision\_function} como probabilidad.
+\end{itemize}
+
+\section{Resumen}
+La SVM busca el hiperplano de margen máximo; $C$ regula la tolerancia a errores y el kernel permite fronteras no lineales. $C$ y $\gamma$ se eligen conjuntamente por validación cruzada.
+
+\input{ejercicios/ej13}
+\material{13\_svm.ipynb}

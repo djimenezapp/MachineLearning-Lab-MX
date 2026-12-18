@@ -1,0 +1,64 @@
+\chapter{Regresión lineal múltiple}
+\begin{objetivos}
+\item Expresar la regresión con varias variables en forma matricial.
+\item Resolver las ecuaciones normales y verificar el resultado con scikit-learn.
+\item Estimar el desempeño con validación cruzada.
+\item Detectar colinealidad con el factor de inflación de la varianza (VIF).
+\end{objetivos}
+
+\section{Forma matricial}
+Con $p$ variables, el modelo es $y=\beta_0+\beta_1x_1+\dots+\beta_px_p+\varepsilon$. Si agregamos a la matriz de diseño $\vec X\in\mathbb R^{n\times(p+1)}$ una primera columna de unos, el modelo completo se escribe $\vec y=\vec X\bm\beta+\bm\varepsilon$ y la suma de cuadrados de los residuos es $\lVert\vec y-\vec X\bm\beta\rVert^2$. Al derivar respecto a $\bm\beta$ e igualar a cero se obtienen las ecuaciones normales
+\[ \vec X^\top\vec X\,\hat{\bm\beta}=\vec X^\top\vec y \quad\Longrightarrow\quad \hat{\bm\beta}=(\vec X^\top\vec X)^{-1}\vec X^\top\vec y, \]
+válidas cuando $\vec X^\top\vec X$ es invertible. En la práctica no se calcula la inversa: se resuelve el sistema (como en el código) o se usa una descomposición QR, que es numéricamente más estable.
+
+\begin{ideaclave}Cada coeficiente $\beta_j$ mide el cambio esperado en $y$ cuando $x_j$ aumenta una unidad \emph{manteniendo constantes las demás variables}. Por eso su signo puede diferir del de la correlación simple entre $x_j$ y $y$.\end{ideaclave}
+
+\section{Ejemplo básico: superficie y antigüedad}
+Ampliamos el ejemplo de los departamentos con una segunda variable, la antigüedad en años (datos inventados).
+
+\begin{table}[htbp]\centering\small\caption{Cinco departamentos.}
+\begin{tabular}{rrr}\toprule m² & Antigüedad (años) & Precio (mdp)\\\midrule
+50 & 20 & 2.2\\ 60 & 5 & 3.0\\ 75 & 15 & 3.1\\ 90 & 2 & 4.3\\ 110 & 10 & 4.6\\\bottomrule\end{tabular}\end{table}
+
+\paragraph{Paso 1. Matriz de diseño.} Cada fila de $\vec X$ es $(1,\ \text{m²},\ \text{antigüedad})$. 
+\paragraph{Paso 2. Productos.} Se calculan $\vec X^\top\vec X$ (una matriz de $3\times3$ con sumas, sumas de cuadrados y productos cruzados) y $\vec X^\top\vec y$. Por ejemplo, el elemento $(1,1)$ es $n=5$ y el $(1,2)$ es $\sum\text{m²}=385$.
+\paragraph{Paso 3. Resolver.} El sistema de tres ecuaciones da $\hat\beta_0=1.168$, $\hat\beta_{\text{m²}}=0.0348$ y $\hat\beta_{\text{antig}}=-0.0393$.
+\paragraph{Paso 4. Interpretar.} Con la misma antigüedad, cada m² suma unos 34\,800 pesos; con la misma superficie, cada año de antigüedad resta unos 39\,300 pesos. Un departamento de 80 m² y 8 años tendría un precio estimado de 3.64 millones.
+
+\cod{07_basico}{Ecuaciones normales del ejemplo básico.}
+
+\subsection{Lectura estadística: errores estándar y $R^2$ ajustado}
+\cod{07_estadistica}{Tabla de coeficientes con \texttt{statsmodels}.}
+Cada coeficiente tiene su error estándar, su estadístico $t$ y su intervalo de confianza. Con solo $n-p-1=2$ grados de libertad residuales, los intervalos son anchos: la antigüedad resta entre 4\,000 y 75\,000 pesos por año. El $R^2$ ajustado, $1-(1-R^2)\frac{n-1}{n-p-1}$, penaliza el número de variables: aquí pasa de 0.994 a 0.988. Con cinco observaciones y tres parámetros, cualquier conclusión es frágil; el ejemplo sirve para aprender a leer la tabla, no para tasar departamentos.
+
+\section{Ejemplo con las diez variables de \texttt{diabetes}}
+\cod{07_datos}{Datos y partición.}
+\cod{07_normales}{Solución de las ecuaciones normales con NumPy.}
+\cod{07_evaluacion}{Comparación con scikit-learn, prueba y validación cruzada.}
+
+\begin{interpretacion}Al pasar de una variable (cap.~6) a diez, el $R^2$ de prueba sube de 0.32 a 0.49. La validación cruzada sobre el entrenamiento da una media de 0.45 con pliegues entre 0.23 y 0.61: con 331 pacientes, la estimación de una sola partición es inestable, y conviene reportar la variabilidad.\end{interpretacion}
+
+\section{Colinealidad}
+Cuando dos o más variables están muy correlacionadas, $\vec X^\top\vec X$ se acerca a ser singular y los coeficientes se vuelven inestables: cambian mucho con pequeñas variaciones en los datos y pueden tener signos opuestos que se compensan. Es el caso de \texttt{s1} (colesterol total) y \texttt{s2} (LDL) en la figura~\ref{fig:f07}: sus coeficientes $-918.5$ y $+508.3$ no deben interpretarse por separado. El VIF de la variable $j$ se calcula regresando $x_j$ sobre las demás:
+\[ \mathrm{VIF}_j=\frac{1}{1-R_j^2}. \]
+Valores mayores que 5 o 10 suelen considerarse señales de colinealidad.
+
+\cod{07_colinealidad}{Las cuatro variables con mayor VIF.}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\linewidth]{figuras/f07_multiple}
+\caption{Izquierda: predicción contra valor real en prueba. Derecha: correlaciones entre las variables; \texttt{s1}, \texttt{s2} y \texttt{s4} forman un bloque muy correlacionado.}\label{fig:f07}\end{figure}
+
+La colinealidad no reduce necesariamente la capacidad predictiva, pero sí la interpretabilidad. Las alternativas son eliminar o combinar variables redundantes, o regularizar (capítulo~8).
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Comparar la magnitud de coeficientes de variables con escalas distintas; estandarice primero.
+\item Leer coeficientes de variables colineales como efectos independientes.
+\item Agregar variables solo porque aumentan el $R^2$ de entrenamiento, que nunca disminuye al añadir columnas.
+\end{itemize}
+
+\section{Resumen}
+La regresión múltiple se resuelve con las ecuaciones normales. La validación cruzada da una estimación más estable que una sola partición, y el VIF identifica coeficientes poco confiables por colinealidad.
+
+\input{ejercicios/ej07}
+\material{07\_regresion\_lineal\_multiple.ipynb}

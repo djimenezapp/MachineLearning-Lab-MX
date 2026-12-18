@@ -1,0 +1,16 @@
+\begin{codigo}
+rf = RandomForestClassifier(n_estimators=300, oob_score=True, random_state=0)
+rf.fit(X_tr, y_tr)
+print("Exactitud OOB:", round(rf.oob_score_, 3), " prueba:", round(rf.score(X_te, y_te), 3))
+imp = sorted(zip(rf.feature_importances_, datos.feature_names), reverse=True)[:5]
+for v, n in imp:
+    print(f"{n:22s} {v:.3f}")
+\end{codigo}
+\begin{salida}
+Exactitud OOB: 0.958  prueba: 0.958
+worst concave points   0.134
+worst perimeter        0.118
+worst radius           0.117
+mean concave points    0.110
+worst area             0.108
+\end{salida}

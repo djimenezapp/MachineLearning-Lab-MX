@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule las distancias euclidiana y de Manhattan entre $(1,2)$ y $(4,6)$.
+\item Puntos de entrenamiento: A en $(1,1),(2,2),(3,1)$ y B en $(6,5),(7,7),(5,6)$. Clasifique $(4,4)$ con $k=1$ y $k=3$.
+\item Para los valores $10,20,30$ (desviación poblacional), calcule la puntuación $z$ de 30 y la normalización min-max de 15.
+\item KNN de regresión con $k=2$: los vecinos más cercanos tienen respuestas 12 y 18. ¿Predicción? ¿Y si se pondera por $1/d$ con distancias 1 y 3?
+\item Tres vecinos: A a distancia 1, B a distancia 2 y B a distancia 3. ¿Qué clase gana con votación simple y con pesos $1/d$?
+\item Explique qué ocurre con la predicción de KNN cuando $k=n$ (todo el entrenamiento).
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Compare las distancias euclidiana y de Manhattan en \texttt{wine} con validación cruzada.
+\item Use \texttt{weights=\"distance\"} y compare con la votación simple para varios $k$.
+\item Agregue 20 columnas de ruido y grafique la exactitud contra el número de columnas añadidas.
+\item Implemente KNN con NumPy y verifique que coincide con scikit-learn para $k=5$.
+\item Use \texttt{KNeighborsRegressor} en \texttt{diabetes} y elija $k$ por validación cruzada.
+\item Mida el tiempo de predicción de KNN para $n=10^3,10^4,10^5$ con \texttt{algorithm=\"brute\"} y \texttt{\"kd\_tree\"}.
+\end{enumerate}

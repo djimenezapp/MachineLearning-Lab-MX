@@ -1,0 +1,16 @@
+\begin{codigo}
+import statsmodels.api as sm
+ols = sm.OLS(y, sm.add_constant(X)).fit()
+print(ols.summary(xname=["const", "m2", "antig"], yname="precio").tables[1])
+print(f"R2={ols.rsquared:.4f}  R2 ajustado={ols.rsquared_adj:.4f}  gl residuales={int(ols.df_resid)}")
+\end{codigo}
+\begin{salida}
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const          1.1684      0.248      4.706      0.042       0.100       2.237
+m2             0.0348      0.003     13.810      0.005       0.024       0.046
+antig         -0.0393      0.008     -4.765      0.041      -0.075      -0.004
+==============================================================================
+R2=0.9940  R2 ajustado=0.9880  gl residuales=2
+\end{salida}

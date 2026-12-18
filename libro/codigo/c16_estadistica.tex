@@ -1,0 +1,18 @@
+\begin{codigo}
+# Descomposición de la variación: SCT = SC dentro (SSE) + SC entre grupos
+media = P.mean(0)
+SCT = ((P - media) ** 2).sum()
+SCD = sum(((P[g == j] - P[g == j].mean(0)) ** 2).sum() for j in range(2))
+SCE = sum((g == j).sum() * ((P[g == j].mean(0) - media) ** 2).sum() for j in range(2))
+n, k = len(P), 2
+F = (SCE / (k - 1)) / (SCD / (n - k))
+print(f"SCT={SCT:.2f}  SC dentro={SCD:.2f}  SC entre={SCE:.2f}  R2={SCE / SCT:.3f}")
+print(f"F (Calinski-Harabasz)={F:.2f}")
+from sklearn.metrics import calinski_harabasz_score
+print("sklearn:", round(calinski_harabasz_score(P, g), 2))
+\end{codigo}
+\begin{salida}
+SCT=36.71  SC dentro=10.67  SC entre=26.04  R2=0.709
+F (Calinski-Harabasz)=9.77
+sklearn: 9.77
+\end{salida}

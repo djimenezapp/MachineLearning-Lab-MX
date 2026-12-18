@@ -1,0 +1,29 @@
+\begin{codigo}
+import numpy as np
+from sklearn.datasets import make_blobs
+X, y_real = make_blobs(n_samples=300, centers=3, cluster_std=0.9, random_state=7)
+
+def kmeans(X, k, iters=100, semilla=0):
+    rng = np.random.default_rng(semilla)
+    C = X[rng.choice(len(X), k, replace=False)]           # centroides iniciales
+    for it in range(iters):
+        d = ((X[:, None, :] - C[None, :, :]) ** 2).sum(axis=2)
+        etiquetas = d.argmin(axis=1)                       # paso de asignación
+        nuevos = np.array([X[etiquetas == j].mean(axis=0) for j in range(k)])
+        if np.allclose(nuevos, C):                         # convergencia
+            break
+        C = nuevos                                         # paso de actualización
+    sse = ((X - C[etiquetas]) ** 2).sum()
+    return etiquetas, C, sse, it + 1
+
+et, C, sse, n_it = kmeans(X, 3)
+print(f"Iteraciones: {n_it}   SSE: {sse:.1f}")
+print("Centroides:\n", C.round(2))
+\end{codigo}
+\begin{salida}
+Iteraciones: 7   SSE: 464.5
+Centroides:
+ [[-1.26  4.39]
+ [ 9.62  0.56]
+ [-8.54  5.57]]
+\end{salida}

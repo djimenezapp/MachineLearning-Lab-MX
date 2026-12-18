@@ -1,0 +1,21 @@
+\begin{codigo}
+import numpy as np
+m2 = np.array([45, 60, 70, 85, 100, 120])          # superficie (m²)
+precio = np.array([2.4, 2.5, 3.2, 3.3, 4.3, 4.6])  # precio (millones de pesos)
+x_bar, y_bar = m2.mean(), precio.mean()
+Sxy = np.sum((m2 - x_bar) * (precio - y_bar))
+Sxx = np.sum((m2 - x_bar) ** 2)
+b1 = Sxy / Sxx; b0 = y_bar - b1 * x_bar
+print(f"x_media={x_bar:.2f}  y_media={y_bar:.4f}  Sxy={Sxy:.3f}  Sxx={Sxx:.2f}")
+print(f"b1={b1:.5f}  b0={b0:.4f}")
+pred = b0 + b1 * m2
+print("residuos:", (precio - pred).round(3))
+r2 = 1 - np.sum((precio - pred) ** 2) / np.sum((precio - y_bar) ** 2)
+print(f"R2={r2:.4f}   predicción para 90 m²: {b0 + b1 * 90:.2f} millones")
+\end{codigo}
+\begin{salida}
+x_media=80.00  y_media=3.3833  Sxy=120.500  Sxx=3750.00
+b1=0.03213  b0=0.8127
+residuos: [ 0.141 -0.241  0.138 -0.244  0.274 -0.069]
+R2=0.9425   predicción para 90 m²: 3.70 millones
+\end{salida}

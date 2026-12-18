@@ -1,0 +1,74 @@
+\chapter{Árboles de decisión}
+\begin{objetivos}
+\item Calcular las medidas de impureza Gini y entropía, y la ganancia de información.
+\item Describir el crecimiento recursivo de un árbol (algoritmo de Hunt, CART).
+\item Controlar el sobreajuste con la profundidad y la poda por costo-complejidad.
+\end{objetivos}
+
+\section{Estructura}
+Un árbol de decisión divide el espacio de variables mediante preguntas del tipo ``¿$x_j\le t$?''. Cada nodo interno contiene una prueba, cada rama un resultado y cada hoja una predicción: la clase mayoritaria (clasificación) o la media (regresión). El árbol se construye de arriba hacia abajo con una estrategia voraz: en cada nodo se elige la división que más reduce la impureza y se repite en los hijos hasta cumplir un criterio de paro. Es el esquema del algoritmo de Hunt, base de ID3, C4.5 y CART~\cite{tan,quinlan,cart}.
+
+\section{Medidas de impureza}
+Si $p_c$ es la proporción de la clase $c$ en un nodo $t$,
+\[ \mathrm{Gini}(t)=1-\sum_c p_c^2,\qquad \mathrm{Entropía}(t)=-\sum_c p_c\log_2p_c,\qquad \mathrm{Error}(t)=1-\max_c p_c . \]
+Las tres valen cero en un nodo puro y son máximas cuando las clases están mezcladas por igual (figura~\ref{fig:f11}). La calidad de una división del nodo padre en hijos $v_1,\dots,v_k$ se mide por la reducción de impureza ponderada por el tamaño de cada hijo:
+\[ \Delta=I(\text{padre})-\sum_{j=1}^k\frac{N(v_j)}{N}\,I(v_j). \]
+Cuando $I$ es la entropía, $\Delta$ se llama \emph{ganancia de información}.
+
+\section{Ejemplo trabajado}
+Un nodo tiene 10 casos positivos y 10 negativos, de modo que $\mathrm{Gini}=0.5$ y $\mathrm{Entropía}=1$. La división A produce hijos (8,~2) y (2,~8); la B, hijos (10,~6) y (0,~4). Para A, cada hijo tiene $\mathrm{Gini}=1-0.8^2-0.2^2=0.32$, y el ponderado es 0.32. Para B, el primer hijo tiene $\mathrm{Gini}=1-(10/16)^2-(6/16)^2=0.469$ y el segundo es puro; el ponderado es $\frac{16}{20}(0.469)=0.375$.
+
+\cod{11_impureza}{Verificación del ejemplo.}
+
+Ambas medidas prefieren A, aunque B produce un hijo completamente puro: lo que importa es la impureza total ponderada.
+
+\section{Ejemplo básico: ¿quién aprueba?}
+Diez estudiantes descritos por su asistencia y si entregaron tareas (datos inventados).
+
+\begin{table}[htbp]\centering\small\caption{Datos del ejemplo.}
+\begin{tabular}{clll}\toprule \# & Asistencia & Tareas & Aprueba\\\midrule
+1&alta&sí&sí\\2&alta&sí&sí\\3&alta&sí&sí\\4&alta&sí&sí\\5&alta&no&no\\6&baja&sí&sí\\7&baja&no&no\\8&baja&no&no\\9&baja&no&no\\10&baja&sí&no\\\bottomrule\end{tabular}\end{table}
+
+\paragraph{Paso 1. Nodo raíz.} Hay 5 aprobados y 5 reprobados: $\mathrm{Gini}=1-0.5^2-0.5^2=0.5$.
+\paragraph{Paso 2. Dividir por asistencia.} Alta: 4 sí, 1 no ($\mathrm{Gini}=1-0.8^2-0.2^2=0.32$). Baja: 1 sí, 4 no (0.32). Ponderado: $0.5(0.32)+0.5(0.32)=0.32$; reducción $0.5-0.32=0.18$.
+\paragraph{Paso 3. Dividir por tareas.} Sí: 5 aprueban, 1 no ($\mathrm{Gini}=1-(5/6)^2-(1/6)^2=0.278$). No: 4 reprueban, ninguno aprueba (nodo puro, 0). Ponderado: $0.6(0.278)+0.4(0)=0.167$; reducción 0.333.
+\paragraph{Paso 4. Elegir.} La raíz del árbol es \emph{tareas}. La rama ``no'' ya es una hoja (reprueba) y la rama ``sí'' puede dividirse después por asistencia.
+
+\cod{11_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: tabla de contingencia y $\chi^2$}
+La división por \emph{tareas} produce una tabla de $2\times2$. Si entregar tareas y aprobar fueran independientes, la frecuencia esperada de cada celda sería $E=\frac{\text{total de fila}\times\text{total de columna}}{n}$; por ejemplo, para (tareas = no, aprueba = no), $E=4\times5/10=2$. El estadístico
+\[ \chi^2=\sum\frac{(O-E)^2}{E}=\frac{(4-2)^2}{2}+\frac{(0-2)^2}{2}+\frac{(1-3)^2}{3}+\frac{(5-3)^2}{3}=6.67 \]
+se compara con una distribución $\chi^2$ con $(2-1)(2-1)=1$ grado de libertad~\cite{bruce}.
+\cod{11_estadistica}{Prueba $\chi^2$ y prueba exacta de Fisher.}
+Con frecuencias esperadas menores que 5, la aproximación $\chi^2$ ($p=0.010$) es optimista; la prueba exacta de Fisher, que enumera todas las tablas posibles con los mismos totales, da $p=0.048$. Ambas sugieren asociación, pero con diez alumnos la evidencia es modesta. Un árbol elige la división con mayor reducción de impureza sin preguntar si es estadísticamente significativa; algunos algoritmos (como CHAID) sí usan esta prueba para decidir.
+
+\section{Un árbol para el diagnóstico de cáncer}
+\cod{11_arbol}{Árbol de profundidad 2 y sus reglas.}
+
+Cada camino de la raíz a una hoja es una regla legible; por ejemplo, ``si el radio máximo es mayor que 16.8 y el error de textura mayor que 0.47, entonces maligno''. Esa transparencia es la principal ventaja de los árboles. Además, no requieren estandarizar las variables.
+
+\section{Sobreajuste y poda}
+Un árbol que crece sin límite puede llegar a hojas puras memorizando el entrenamiento.
+
+\cod{11_profundidad}{Exactitud de entrenamiento y de validación según la profundidad.}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\linewidth]{figuras/f11_arbol}
+\caption{Izquierda: medidas de impureza para dos clases. Derecha: curvas de entrenamiento y validación contra \texttt{max\_depth}.}\label{fig:f11}\end{figure}
+
+La \emph{poda por costo-complejidad} de CART crece el árbol completo y luego elimina ramas minimizando $R_\alpha(T)=R(T)+\alpha|T|$, donde $R(T)$ es el error y $|T|$ el número de hojas.
+
+\cod{11_poda}{Selección de $\alpha$ por validación cruzada.}
+
+\begin{interpretacion}La exactitud de entrenamiento llega a 1.0 con 18 hojas, pero la de validación es máxima con profundidad 3 (0.934). La poda deja un árbol de 6 hojas con exactitud de prueba de 0.944: casi la misma calidad con un modelo mucho más simple de explicar.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Interpretar la primera variable del árbol como ``la más importante'': otra muy correlacionada podría haberla sustituido.
+\item Confiar en un único árbol profundo: pequeños cambios en los datos producen árboles muy distintos (alta varianza), problema que resuelven los ensambles del capítulo~12.
+\end{itemize}
+
+\section{Resumen}
+Los árboles eligen divisiones que reducen la impureza (Gini o entropía), producen reglas interpretables y se controlan con la profundidad o la poda.
+
+\input{ejercicios/ej11}
+\material{11\_arboles\_decision.ipynb}

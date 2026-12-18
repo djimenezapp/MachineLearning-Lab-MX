@@ -1,0 +1,47 @@
+\begin{codigo}
+import numpy as np
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]]); y = np.array([-1, 1, 1, 1])   # OR
+w = np.zeros(2); b = 0.0; eta = 1.0
+for epoca in range(1, 11):
+    print(f"época {epoca}")
+    cambios = 0
+    for xi, yi in zip(X, y):
+        s = w @ xi + b
+        error = yi * s <= 0
+        if error:
+            w = w + eta * yi * xi; b = b + eta * yi; cambios += 1
+        print(f"  x={xi} y={yi:2d}  w·x+b={s:4.1f}  {'actualiza' if error else 'correcto ':9s} -> w={w}, b={b}")
+    if cambios == 0: break
+\end{codigo}
+\begin{salida}
+época 1
+  x=[0 0] y=-1  w·x+b= 0.0  actualiza -> w=[0. 0.], b=-1.0
+  x=[0 1] y= 1  w·x+b=-1.0  actualiza -> w=[0. 1.], b=0.0
+  x=[1 0] y= 1  w·x+b= 0.0  actualiza -> w=[1. 1.], b=1.0
+  x=[1 1] y= 1  w·x+b= 3.0  correcto  -> w=[1. 1.], b=1.0
+época 2
+  x=[0 0] y=-1  w·x+b= 1.0  actualiza -> w=[1. 1.], b=0.0
+  x=[0 1] y= 1  w·x+b= 1.0  correcto  -> w=[1. 1.], b=0.0
+  x=[1 0] y= 1  w·x+b= 1.0  correcto  -> w=[1. 1.], b=0.0
+  x=[1 1] y= 1  w·x+b= 2.0  correcto  -> w=[1. 1.], b=0.0
+época 3
+  x=[0 0] y=-1  w·x+b= 0.0  actualiza -> w=[1. 1.], b=-1.0
+  x=[0 1] y= 1  w·x+b= 0.0  actualiza -> w=[1. 2.], b=0.0
+  x=[1 0] y= 1  w·x+b= 1.0  correcto  -> w=[1. 2.], b=0.0
+  x=[1 1] y= 1  w·x+b= 3.0  correcto  -> w=[1. 2.], b=0.0
+época 4
+  x=[0 0] y=-1  w·x+b= 0.0  actualiza -> w=[1. 2.], b=-1.0
+  x=[0 1] y= 1  w·x+b= 1.0  correcto  -> w=[1. 2.], b=-1.0
+  x=[1 0] y= 1  w·x+b= 0.0  actualiza -> w=[2. 2.], b=0.0
+  x=[1 1] y= 1  w·x+b= 4.0  correcto  -> w=[2. 2.], b=0.0
+época 5
+  x=[0 0] y=-1  w·x+b= 0.0  actualiza -> w=[2. 2.], b=-1.0
+  x=[0 1] y= 1  w·x+b= 1.0  correcto  -> w=[2. 2.], b=-1.0
+  x=[1 0] y= 1  w·x+b= 1.0  correcto  -> w=[2. 2.], b=-1.0
+  x=[1 1] y= 1  w·x+b= 3.0  correcto  -> w=[2. 2.], b=-1.0
+época 6
+  x=[0 0] y=-1  w·x+b=-1.0  correcto  -> w=[2. 2.], b=-1.0
+  x=[0 1] y= 1  w·x+b= 1.0  correcto  -> w=[2. 2.], b=-1.0
+  x=[1 0] y= 1  w·x+b= 1.0  correcto  -> w=[2. 2.], b=-1.0
+  x=[1 1] y= 1  w·x+b= 3.0  correcto  -> w=[2. 2.], b=-1.0
+\end{salida}

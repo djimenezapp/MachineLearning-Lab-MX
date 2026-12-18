@@ -1,0 +1,22 @@
+\begin{codigo}
+from scipy import stats
+n = len(m2)
+res = precio - (b0 + b1 * m2)
+s = np.sqrt(np.sum(res ** 2) / (n - 2))          # error estándar de la regresión
+ee_b1 = s / np.sqrt(Sxx)                          # error estándar de la pendiente
+t = b1 / ee_b1; gl = n - 2
+p = 2 * stats.t.sf(abs(t), gl)
+tc = stats.t.ppf(0.975, gl)
+print(f"s={s:.4f}  EE(b1)={ee_b1:.5f}  t={t:.2f}  gl={gl}  p={p:.5f}")
+print(f"t crítico (95 %)={tc:.3f}  IC95 b1: [{b1 - tc * ee_b1:.5f}, {b1 + tc * ee_b1:.5f}]")
+x0 = 90; y0 = b0 + b1 * x0
+ee_media = s * np.sqrt(1 / n + (x0 - x_bar) ** 2 / Sxx)
+ee_pred = s * np.sqrt(1 + 1 / n + (x0 - x_bar) ** 2 / Sxx)
+print(f"90 m²: IC95 de la media [{y0 - tc * ee_media:.2f}, {y0 + tc * ee_media:.2f}]  "
+      f"intervalo de predicción [{y0 - tc * ee_pred:.2f}, {y0 + tc * ee_pred:.2f}]")
+\end{codigo}
+\begin{salida}
+s=0.2430  EE(b1)=0.00397  t=8.10  gl=4  p=0.00126
+t crítico (95 %)=2.776  IC95 b1: [0.02111, 0.04315]
+90 m²: IC95 de la media [3.41, 4.00]  intervalo de predicción [2.97, 4.44]
+\end{salida}

@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Un modelo es $\widehat{\text{precio}}=1.2+0.03\,\text{m²}-0.04\,\text{antigüedad}$ (millones). Prediga el precio de un departamento de 70 m² y 10 años.
+\item Para la matriz de diseño (con columna de unos) de las observaciones $(x_1,x_2)=(1,2),(2,0),(3,1)$, calcule $\vec X^\top\vec X$.
+\item Con $\vec X=\begin{psmallmatrix}1&0\\0&1\\1&1\end{psmallmatrix}$ (sin intercepto) y $\vec y=(1,2,4)$, resuelva las ecuaciones normales.
+\item Un modelo con $p=4$ variables y $n=30$ observaciones tiene $R^2=0.80$. Calcule el $R^2$ ajustado.
+\item Al regresar $x_j$ sobre las demás variables se obtiene $R_j^2=0.9$; para otra variable, $R_k^2=0.5$. Calcule ambos VIF e interprételos.
+\item La correlación simple entre antigüedad y precio es positiva, pero en el modelo múltiple su coeficiente es negativo. Explique cómo puede ocurrir.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique el ejercicio 3 con \texttt{np.linalg.lstsq} y con \texttt{LinearRegression(fit\_intercept=False)}.
+\item Elimine \texttt{s1} de \texttt{diabetes}, vuelva a calcular coeficientes y VIF, y compare.
+\item Obtenga con \texttt{statsmodels.OLS} la tabla de coeficientes de \texttt{diabetes} e identifique las variables con $p<0.05$.
+\item Agregue 1, 5 y 20 columnas de ruido normal y compare el $R^2$ de entrenamiento, el $R^2$ ajustado y el $R^2$ de validación cruzada.
+\item Estandarice las variables y compare la magnitud de los coeficientes con y sin estandarizar.
+\item Implemente la regresión múltiple con descenso de gradiente y compare con la solución de las ecuaciones normales.
+\end{enumerate}

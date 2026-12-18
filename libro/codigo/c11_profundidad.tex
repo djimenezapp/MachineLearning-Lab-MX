@@ -1,0 +1,18 @@
+\begin{codigo}
+from sklearn.model_selection import cross_val_score
+for d in [1, 2, 3, 4, 6, 8, None]:
+    a = DecisionTreeClassifier(max_depth=d, random_state=0)
+    cv = cross_val_score(a, X_tr, y_tr, cv=5).mean()
+    a.fit(X_tr, y_tr)
+    print(f"max_depth={str(d):4s} hojas={a.get_n_leaves():2d}  "
+          f"exactitud entrenamiento={a.score(X_tr, y_tr):.3f}  CV={cv:.3f}")
+\end{codigo}
+\begin{salida}
+max_depth=1    hojas= 2  exactitud entrenamiento=0.923  CV=0.894
+max_depth=2    hojas= 4  exactitud entrenamiento=0.958  CV=0.927
+max_depth=3    hojas= 7  exactitud entrenamiento=0.977  CV=0.934
+max_depth=4    hojas=11  exactitud entrenamiento=0.988  CV=0.923
+max_depth=6    hojas=17  exactitud entrenamiento=0.998  CV=0.915
+max_depth=8    hojas=18  exactitud entrenamiento=1.000  CV=0.918
+max_depth=None hojas=18  exactitud entrenamiento=1.000  CV=0.918
+\end{salida}

@@ -1,0 +1,106 @@
+\chapter{Introducción a la inteligencia artificial}
+\begin{objetivos}
+\item Distinguir inteligencia artificial, aprendizaje automático y aprendizaje profundo.
+\item Reconocer las principales tareas de aprendizaje a partir de ejemplos.
+\item Identificar las etapas del desarrollo y la evaluación de un modelo.
+\item Ejecutar un primer experimento de clasificación e interpretar sus resultados.
+\end{objetivos}
+
+\section{De las instrucciones a los modelos}
+Un programa tradicional ejecuta instrucciones definidas por una persona. Por ejemplo, para ordenar una lista de números se puede especificar un algoritmo que compare elementos y determine su posición. En otros problemas, formular directamente todas las reglas resulta difícil: reconocer dígitos manuscritos requiere afrontar diferencias de tamaño, inclinación, grosor y estilo de escritura.
+
+La inteligencia artificial (IA) comprende métodos computacionales orientados a realizar tareas asociadas con capacidades como la percepción, el razonamiento, la planificación y el aprendizaje. No todos estos métodos requieren aprender de los datos. Un sistema que utiliza reglas de inferencia puede formar parte de la IA aun cuando su comportamiento se haya especificado manualmente. La investigación en IA incluye métodos simbólicos y métodos basados en datos, así como enfoques que los combinan~\cite{russell}.
+
+El aprendizaje automático, o \emph{machine learning} (ML), se ocupa de construir métodos cuyo desempeño en una tarea puede mejorar mediante experiencia, bajo criterios de evaluación definidos~\cite{mitchell}. La experiencia suele expresarse mediante datos. En lugar de especificar exhaustivamente las reglas de decisión, se elige una familia de modelos y un procedimiento para ajustar sus parámetros.
+
+\begin{ideaclave}Un algoritmo de entrenamiento no es lo mismo que el modelo entrenado. El primero establece un procedimiento; el segundo es el resultado de aplicar ese procedimiento a los datos.\end{ideaclave}
+
+\section{Inteligencia artificial, ML y aprendizaje profundo}
+El aprendizaje profundo, o \emph{deep learning}, es una familia de técnicas de ML que utiliza composiciones de varias capas de transformación para construir representaciones de los datos~\cite{goodfellow}. Las redes neuronales profundas han resultado particularmente útiles en el procesamiento de imágenes, audio y lenguaje, aunque no son necesariamente la mejor solución para todo problema.
+
+\figura[0.6]{f01_ia}{Relación conceptual entre IA, ML y aprendizaje profundo. Las áreas representan inclusión conceptual, no proporciones de mercado ni frecuencias de uso.}
+
+La elección de la técnica depende de la tarea, la cantidad y calidad de los datos, los recursos de cómputo y la necesidad de explicar las decisiones. Para una tabla pequeña, un modelo lineal puede constituir un punto de comparación razonable. Para una imagen, una red convolucional puede aprovechar relaciones locales entre píxeles.
+
+\section{Tres formas de aprender}
+\subsection{Aprendizaje supervisado}
+Se dispone de observaciones y de una respuesta conocida para cada una. Un modelo aprende una relación entre las variables de entrada y la respuesta. Si la respuesta es una cantidad numérica, como un precio, hablamos de \emph{regresión}; si corresponde a una categoría, como una especie de flor, hablamos de \emph{clasificación}. Representamos los datos de entrenamiento como
+\[ D=\{(\vec x_i,y_i)\}_{i=1}^{n}, \]
+donde $\vec x_i\in\mathbb R^p$ contiene $p$ características de la observación $i$ y $y_i$ es su respuesta. El propósito es encontrar una función $f_\theta$ que produzca predicciones $\hat y=f_\theta(\vec x)$ útiles para observaciones nuevas. En muchos modelos, el ajuste puede formularse mediante la minimización de una pérdida promedio:
+\[ \hat\theta=\argmin_\theta \frac1n\sum_{i=1}^n \ell\big(y_i,f_\theta(\vec x_i)\big). \]
+La función $\ell$ mide el desacuerdo entre la respuesta y la predicción. La forma concreta de esta pérdida depende del modelo y la tarea; pueden añadirse términos de regularización.
+
+\subsection{Aprendizaje no supervisado}
+En este caso no se cuenta con una respuesta objetivo asignada a cada observación. El propósito puede ser encontrar agrupamientos, reducir la dimensión o describir estructuras presentes en los datos. Por ejemplo, agrupar registros de acuerdo con la similitud de sus características puede revelar perfiles que merecen investigación. Un agrupamiento no demuestra por sí mismo la existencia de categorías naturales ni de relaciones causales.
+
+\subsection{Aprendizaje por refuerzo}
+Un agente interactúa con un entorno, recibe recompensas y aprende una política para seleccionar acciones. La calidad de una acción puede depender de consecuencias futuras. Por ello este paradigma no corresponde simplemente a predecir una etiqueta. Será presentado aquí como contexto; su tratamiento en profundidad queda fuera del alcance de esta primera propuesta.
+
+\section{El ciclo de un proyecto de ML}
+Antes de seleccionar un algoritmo se debe precisar qué problema se busca resolver y cómo se juzgará una solución. Un proyecto comienza por definir la unidad de análisis, las variables disponibles y las condiciones bajo las cuales el modelo se utilizará.
+
+\begin{table}[htbp]\centering\small
+\caption{Ejemplos de tareas y del tipo de información utilizada.}
+\begin{tabular}{lll}\toprule
+Tarea & Entrada & Resultado\\\midrule
+Regresión & Atributos de una vivienda & Precio estimado\\
+Clasificación & Medidas de una flor & Especie predicha\\
+Agrupamiento & Indicadores de registros & Grupos de observaciones\\
+Reducción de dimensión & Muchas características & Representación compacta\\
+Refuerzo & Estado y recompensa & Política de acciones\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{enumerate}
+\item \textbf{Definir la tarea.} Establecer qué se desea predecir o descubrir, qué información estará disponible y qué error resulta aceptable.
+\item \textbf{Preparar los datos.} Revisar su procedencia, valores faltantes, duplicados, distribuciones y calidad de etiquetas.
+\item \textbf{Separar el experimento.} Reservar datos independientes para evaluar. Si existen dependencias temporales, espaciales o entre registros de una misma persona, considerar esas dependencias para diseñar la separación.
+\item \textbf{Construir una referencia.} Medir primero un método sencillo y reproducible.
+\item \textbf{Entrenar y seleccionar.} Ajustar parámetros con los datos de entrenamiento y seleccionar alternativas mediante validación.
+\item \textbf{Evaluar y documentar.} Estimar el desempeño final con los datos reservados, describir errores, limitaciones y condiciones de uso.
+\end{enumerate}
+La separación entre entrenamiento y prueba es esencial. Si utilizamos reiteradamente el conjunto de prueba para elegir parámetros, deja de ser una evaluación independiente. En el capítulo~15 se abordan protocolos de validación más completos.
+
+\section{Primer experimento: clasificar dos medias lunas}
+Para observar cómo funciona un modelo supervisado utilizaremos datos sintéticos. Cada observación contiene dos coordenadas y pertenece a una de dos clases. La forma curva de las clases permite apreciar las limitaciones de un modelo lineal. No se necesitan archivos externos.
+
+El siguiente código genera 300 observaciones con ruido, reserva el 25\,\% para prueba y compara una regla de referencia (predecir la clase más frecuente del entrenamiento) con una regresión logística. En ambos casos se utiliza el mismo conjunto de prueba.
+
+\cod{01_lunas}{Primer experimento reproducible de clasificación.}
+
+\figura[0.75]{f01_lunas}{Observaciones de prueba y frontera de decisión del clasificador lineal. Los símbolos distinguen clases reales; el fondo representa la clase predicha.}
+
+La exactitud es la proporción de predicciones correctas:
+\[ \text{Exactitud}=\frac1m\sum_{i=1}^m \mathbb 1(y_i=\hat y_i), \]
+donde $m$ es el número de observaciones de prueba y $\mathbb 1$ vale uno cuando las etiquetas coinciden y cero en caso contrario.
+
+\begin{table}[htbp]\centering\small
+\caption{Resultados de una ejecución del ejemplo (75 observaciones de prueba).}
+\begin{tabular}{lrr}\toprule Método & Aciertos & Exactitud\\\midrule
+Clase más frecuente & 37 & 49.3\,\%\\ Regresión logística & 62 & 82.7\,\%\\\bottomrule\end{tabular}\end{table}
+
+La matriz de confusión del segundo modelo permite conocer el origen de los errores. Las filas corresponden a la clase real y las columnas a la clase predicha. De 38 observaciones de clase 0, se clasificaron correctamente 29. En la clase 1, 33 de 37 fueron correctas. La exactitud resulta de $(29+33)/75$.
+
+\begin{interpretacion}El modelo supera a la referencia en este experimento. Esto no prueba que la regresión logística sea superior a otros algoritmos, ni permite garantizar el mismo desempeño con datos nuevos. El conjunto es pequeño y simulado; una evaluación más sólida requiere validación adicional.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Confundir una buena predicción con evidencia de causalidad.
+\item Evaluar con los mismos datos que se utilizaron para ajustar el modelo.
+\item Elegir un algoritmo complejo sin compararlo con una referencia sencilla.
+\item Interpretar una métrica aislada sin examinar los errores y el contexto.
+\item Aplicar un modelo fuera de las condiciones que respaldan su evaluación.
+\end{itemize}
+En aplicaciones que afecten a personas, la evaluación también debe considerar representatividad, privacidad, posibles sesgos, supervisión humana y consecuencias de los errores. Un modelo es un apoyo computacional, no una justificación automática para una decisión.
+
+\section{Resumen}
+La IA abarca diferentes formas de resolver tareas computacionales. El ML permite construir modelos a partir de datos y el aprendizaje profundo utiliza representaciones aprendidas a través de varias capas. Para evaluar estos modelos es necesario distinguir entre entrenamiento y prueba, utilizar referencias y documentar las limitaciones. El primer experimento muestra cómo estas ideas se traducen en código y resultados interpretables.
+
+\section{Ejercicios}
+\begin{enumerate}
+\item Proponga dos problemas de su área profesional: uno de regresión y otro de clasificación. Defina para cada uno las características y la respuesta.
+\item Explique por qué un sistema de reglas puede formar parte de la IA sin pertenecer al aprendizaje automático.
+\item Utilice la matriz de confusión del ejemplo para calcular la proporción de aciertos en cada clase.
+\item Repita el experimento con \texttt{noise=0.1} y \texttt{noise=0.4}. Documente los cambios y compare con la regla de referencia. No use los resultados de prueba para elegir una configuración definitiva.
+\item Proponga un diseño de validación si las observaciones corresponden a mediciones repetidas de una misma persona.
+\end{enumerate}
+\material{01\_introduccion.ipynb}

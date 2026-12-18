@@ -1,0 +1,69 @@
+\chapter{Regresión polinomial y regularización}
+\begin{objetivos}
+\item Ampliar el modelo lineal con términos polinomiales.
+\item Reconocer subajuste y sobreajuste mediante el error de entrenamiento y de prueba.
+\item Aplicar Ridge y Lasso, y elegir su hiperparámetro con validación cruzada.
+\end{objetivos}
+
+\section{Modelos lineales en los parámetros}
+Un polinomio de grado $d$, $y=\beta_0+\beta_1x+\beta_2x^2+\dots+\beta_dx^d+\varepsilon$, sigue siendo un modelo \emph{lineal en los parámetros}: basta crear las columnas $x,x^2,\dots,x^d$ y aplicar MCO. Lo mismo vale para interacciones como $x_1x_2$. La flexibilidad crece con $d$, y con ella el riesgo de ajustar el ruido.
+
+\section{Sesgo, varianza y sobreajuste}
+Para una observación nueva, el error cuadrático esperado se descompone como
+\[ \mathbb E\big[(y-\hat f(x))^2\big]=\underbrace{\big(\mathbb E[\hat f(x)]-f(x)\big)^2}_{\text{sesgo}^2}+\underbrace{\mathrm{Var}[\hat f(x)]}_{\text{varianza}}+\sigma^2 . \]
+Un modelo demasiado simple tiene sesgo alto (subajuste); uno demasiado flexible tiene varianza alta (sobreajuste). El término $\sigma^2$ es el ruido irreducible.
+
+El siguiente experimento usa 40 puntos \emph{simulados} de $\sin(2\pi x)$ con ruido normal, la mitad para entrenar y la mitad para probar.
+
+\cod{08_datos}{Datos simulados.}
+\cod{08_grados}{Error de entrenamiento y de prueba según el grado.}
+
+\begin{interpretacion}El error de entrenamiento baja siempre al aumentar el grado, pero el de prueba es mínimo en grado 3 y casi se duplica en grado 9. La curva de grado 15 (figura~\ref{fig:f08}) oscila entre los puntos de entrenamiento. Con solo 20 datos de prueba, la diferencia entre grados 9 y 15 no es concluyente.\end{interpretacion}
+
+\section{Ridge y Lasso}
+La regularización agrega a la pérdida una penalización sobre el tamaño de los coeficientes (el intercepto no se penaliza):
+\[ \text{Ridge: }\ \min_{\bm\beta}\ \lVert\vec y-\vec X\bm\beta\rVert^2+\lambda\lVert\bm\beta\rVert_2^2,\qquad \text{Lasso: }\ \min_{\bm\beta}\ \tfrac{1}{2n}\lVert\vec y-\vec X\bm\beta\rVert^2+\lambda\lVert\bm\beta\rVert_1 . \]
+Ridge~\cite{hoerl} encoge todos los coeficientes hacia cero y tiene solución cerrada $(\vec X^\top\vec X+\lambda\vec I)^{-1}\vec X^\top\vec y$, que existe aunque haya colinealidad. Lasso~\cite{tibshirani} puede llevar coeficientes exactamente a cero, por lo que también selecciona variables. En scikit-learn, $\lambda$ se llama \texttt{alpha}. Como la penalización depende de la escala de las variables, \textbf{siempre se estandariza antes}.
+
+\cod{08_ridge}{Ridge sobre el polinomio de grado 15.}
+\cod{08_lasso}{Ridge y Lasso con \texttt{alpha} elegido por validación cruzada en \texttt{diabetes}.}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\linewidth]{figuras/f08_poly}
+\caption{Izquierda: ajustes polinomiales a datos simulados. Derecha: trayectoria de los coeficientes de Lasso en \texttt{diabetes}; al crecer $\lambda$ se anulan uno a uno.}\label{fig:f08}\end{figure}
+
+\begin{interpretacion}Con Ridge, la norma de los coeficientes cae de 68.8 a 3.2, pero el error de prueba se mantiene entre 0.125 y 0.139, lejos del 0.076 del polinomio de grado 3; con $\lambda=10$ el modelo se vuelve demasiado rígido (0.203). Regularizar no sustituye a elegir una familia de modelos adecuada. En \texttt{diabetes}, Lasso elimina \texttt{s3} y ambos métodos igualan, sin superar claramente, a MCO ($R^2\approx0.49$): la regularización ayuda más cuando hay muchas variables respecto al número de observaciones.\end{interpretacion}
+
+\section{Ejemplo básico: una parábola y el efecto de $\lambda$}
+Cinco puntos con forma de parábola: $x=(-2,-1,0,1,2)$ y $y=(4.2,\,0.8,\,0.1,\,1.1,\,3.8)$.
+
+\paragraph{Paso 1. Recta contra parábola.} La recta tiene pendiente casi nula ($-0.05$) y deja una suma de cuadrados de residuos $\mathrm{SCR}=13.9$; el polinomio de grado 2, $\hat y=0.993x^2-0.05x+0.014$, reduce la SCR a 0.114. Agregar la columna $x^2$ fue suficiente.
+
+\paragraph{Paso 2. Ridge a mano.} Usemos solo la variable $z=x^2$, centrada: $z_c=(2,-1,-2,-1,2)$ y $y_c=y-\bar y=(2.2,-1.2,-1.9,-0.9,1.8)$. Con una variable centrada, la solución de Ridge es
+\[ \hat\beta(\lambda)=\frac{\sum z_cy_c}{\sum z_c^2+\lambda}=\frac{13.9}{14+\lambda}. \]
+
+\begin{table}[htbp]\centering\small\caption{Encogimiento del coeficiente al aumentar $\lambda$.}
+\begin{tabular}{rr}\toprule $\lambda$ & $\hat\beta$\\\midrule 0 & 0.993 (MCO)\\ 1 & 0.927\\ 10 & 0.579\\ 100 & 0.122\\\bottomrule\end{tabular}\end{table}
+
+El término $\lambda$ en el denominador es todo el efecto de la regularización: empuja el coeficiente hacia cero, pero nunca lo anula. Lasso, en cambio, sí puede volverlo exactamente cero.
+
+\cod{08_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: prueba $F$ para modelos anidados}
+¿La parábola mejora a la recta más de lo que se esperaría por azar? Como la recta es un caso particular de la parábola (modelos \emph{anidados}), se comparan con el estadístico
+\[ F=\frac{(\mathrm{SCR}_{\text{reducido}}-\mathrm{SCR}_{\text{completo}})/q}{\mathrm{SCR}_{\text{completo}}/(n-p-1)}, \]
+donde $q$ es el número de parámetros añadidos (aquí 1) y $n-p-1=2$ los grados de libertad del modelo completo~\cite{bruce}.
+\cod{08_estadistica}{Prueba $F$ entre la recta y la parábola.}
+$F=241.5$ con $p=0.004$: el término cuadrático es necesario. La prueba $F$ y la validación cruzada responden preguntas parecidas por caminos distintos: la primera supone errores normales; la segunda mide directamente el error en datos no vistos.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Elegir el grado o $\lambda$ mirando el conjunto de prueba.
+\item Regularizar sin estandarizar.
+\item Concluir que una variable ``no importa'' porque Lasso la eliminó: entre variables correlacionadas, Lasso suele elegir una arbitrariamente.
+\end{itemize}
+
+\section{Resumen}
+Los términos polinomiales aumentan la flexibilidad; el equilibrio entre sesgo y varianza se juzga con datos no vistos. Ridge y Lasso controlan la complejidad mediante $\lambda$, que se elige por validación cruzada.
+
+\input{ejercicios/ej08}
+\material{08\_regresion\_polinomial\_regularizacion.ipynb}

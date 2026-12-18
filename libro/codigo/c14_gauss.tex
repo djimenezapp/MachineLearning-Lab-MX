@@ -1,0 +1,18 @@
+\begin{codigo}
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.naive_bayes import GaussianNB
+X, y = load_wine(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)
+nb = GaussianNB().fit(X_tr, y_tr)
+print("Probabilidades a priori:", nb.class_prior_.round(3))
+print("Exactitud CV:", round(cross_val_score(GaussianNB(), X_tr, y_tr, cv=5).mean(), 3),
+      " prueba:", round(nb.score(X_te, y_te), 3))
+print("P(clase | x) del primer caso de prueba:", nb.predict_proba(X_te[:1]).round(4))
+\end{codigo}
+\begin{salida}
+Probabilidades a priori: [0.331 0.403 0.266]
+Exactitud CV: 0.96  prueba: 1.0
+P(clase | x) del primer caso de prueba: [[1. 0. 0.]]
+\end{salida}

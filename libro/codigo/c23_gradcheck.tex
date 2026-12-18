@@ -1,0 +1,13 @@
+\begin{codigo}
+# Verificación numérica del gradiente de un peso: (L(w+e) - L(w-e)) / 2e
+def perdida_total():
+    _, _, A2 = adelante(X)
+    return -np.mean(Y * np.log(A2) + (1 - Y) * np.log(1 - A2))
+Z1, A1, A2 = adelante(X); dZ2 = (A2 - Y) / n
+analitico = ((dZ2 @ W2.T) * (Z1 > 0))[:, 3] @ X[:, 0]       # dL/dW1[0, 3]
+e = 1e-5; W1[0, 3] += e; Lmas = perdida_total(); W1[0, 3] -= 2 * e; Lmenos = perdida_total(); W1[0, 3] += e
+print(f"analítico={analitico:.8f}  numérico={(Lmas - Lmenos) / (2 * e):.8f}")
+\end{codigo}
+\begin{salida}
+analítico=-0.00043664  numérico=-0.00043664
+\end{salida}

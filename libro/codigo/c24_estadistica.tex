@@ -1,0 +1,11 @@
+\begin{codigo}
+from scipy import stats
+# Intervalos de Wilson para las exactitudes del capítulo (450 imágenes de prueba)
+for nombre, acc in [("CNN", 0.971), ("Logística", 0.962)]:
+    k = round(acc * 450); ic = stats.binomtest(k, 450).proportion_ci(method="wilson")
+    print(f"{nombre:9s} {k}/450  IC95=[{ic.low:.3f}, {ic.high:.3f}]")
+\end{codigo}
+\begin{salida}
+CNN       437/450  IC95=[0.951, 0.983]
+Logística 433/450  IC95=[0.940, 0.976]
+\end{salida}

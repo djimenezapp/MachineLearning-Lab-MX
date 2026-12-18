@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Aplique K-Means con $k=2$ a $1,2,3,10,11,12$ con centroides iniciales 1 y 2 hasta que converja. Reporte centroides finales e iteraciones.
+\item Calcule la SSE de los grupos $\{1,2,3\}$ y $\{10,11,12\}$.
+\item Para un punto, $a(i)=2$ y $b(i)=5$. Calcule su silueta. ¿Y si $a=5$ y $b=2$?
+\item Calcule el centroide de $(1,2)$, $(3,4)$ y $(5,9)$.
+\item En k-means++, las distancias al cuadrado al primer centro son $0,1,4,9$. ¿Con qué probabilidad se elige cada punto como segundo centro?
+\item Con SC entre $=80$, SC dentro $=20$, $n=20$ y $k=4$, calcule el índice de Calinski-Harabasz.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Modifique la implementación del capítulo para usar k-means++ y compare la SSE con 20 semillas.
+\item Aplique K-Means a \texttt{make\_moons} y explique el resultado.
+\item Use \texttt{silhouette\_samples} para identificar puntos mal asignados en Iris.
+\item Compare K-Means con y sin estandarizar en \texttt{wine} usando el ARI.
+\item Grafique SSE, silueta y Calinski-Harabasz para $k=2,\dots,10$ en \texttt{digits} con PCA.
+\item Compare tiempo y SSE de \texttt{KMeans} y \texttt{MiniBatchKMeans} con 100\,000 puntos simulados.
+\end{enumerate}

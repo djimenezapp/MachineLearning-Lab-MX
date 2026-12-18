@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule $\sigma(0)$, $\sigma(2)$ y $\sigma(-1)$.
+\item Con $w=0.8$ y $b=-4$, ¿cuál es la probabilidad de aprobar con 6 horas de estudio? ¿Con cuántas horas la probabilidad es 0.5?
+\item Calcule la entropía cruzada media para $y=(1,0,1)$ y $p=(0.9,0.3,0.6)$.
+\item Si $p=0.75$, calcule los momios y su logaritmo. Si un coeficiente vale $w=0.5$, ¿por cuánto se multiplican los momios al aumentar la variable una unidad?
+\item Con VN $=50$, FP $=10$, FN $=5$ y VP $=35$, calcule exactitud, precisión, sensibilidad, especificidad y $F_1$.
+\item Con $\vec w=(2,-1)$ y $b=1$, escriba la ecuación de la frontera y clasifique el punto $(1,1)$ con su probabilidad.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Implemente el descenso de gradiente para la entropía cruzada y compare los coeficientes con \texttt{LogisticRegression(C=1e6)}.
+\item Recodifique Breast Cancer para que maligno $=1$ y recalcule precisión, sensibilidad y la tabla de umbrales.
+\item Elija con \texttt{cross\_val\_predict} el umbral que garantice sensibilidad $\ge0.99$ para tumores malignos.
+\item Grafique la curva de calibración (\texttt{CalibrationDisplay}) del modelo.
+\item Ajuste \texttt{statsmodels.Logit} con tres variables de Breast Cancer y reporte razones de momios con IC 95\,\%.
+\item Compare L1 y L2 (\texttt{penalty}) y cuente cuántos coeficientes quedan en cero con L1.
+\end{enumerate}

@@ -1,0 +1,15 @@
+\begin{codigo}
+# Factor de inflación de la varianza: VIF_j = 1 / (1 - R2_j)
+vif = {}
+for col in X.columns:
+    otras = X_tr.drop(columns=col)
+    r2 = LinearRegression().fit(otras, X_tr[col]).score(otras, X_tr[col])
+    vif[col] = 1 / (1 - r2)
+print(pd.Series(vif).round(1).sort_values(ascending=False).head(4).to_string())
+\end{codigo}
+\begin{salida}
+s1    54.3
+s2    35.6
+s3    13.8
+s5     9.8
+\end{salida}

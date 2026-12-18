@@ -1,0 +1,22 @@
+\begin{codigo}
+import numpy as np
+from scipy.cluster.hierarchy import linkage, fcluster
+from scipy.spatial.distance import pdist, squareform
+P = np.array([[0.40, 0.53], [0.22, 0.38], [0.35, 0.32],
+              [0.26, 0.19], [0.08, 0.41], [0.45, 0.30]])   # seis puntos
+print(squareform(pdist(P)).round(2))
+for metodo in ["single", "complete", "average"]:
+    Z = linkage(P, method=metodo)
+    print(metodo, "-> fusiones:", [(int(a) + 1, int(b) + 1, round(float(d), 3)) for a, b, d, _ in Z])
+\end{codigo}
+\begin{salida}
+[[0.   0.23 0.22 0.37 0.34 0.24]
+ [0.23 0.   0.14 0.19 0.14 0.24]
+ [0.22 0.14 0.   0.16 0.28 0.1 ]
+ [0.37 0.19 0.16 0.   0.28 0.22]
+ [0.34 0.14 0.28 0.28 0.   0.39]
+ [0.24 0.24 0.1  0.22 0.39 0.  ]]
+single -> fusiones: [(3, 6, 0.102), (2, 7, 0.143), (5, 8, 0.143), (4, 9, 0.158), (1, 10, 0.216)]
+complete -> fusiones: [(3, 6, 0.102), (2, 5, 0.143), (4, 7, 0.22), (1, 8, 0.342), (9, 10, 0.386)]
+average -> fusiones: [(3, 6, 0.102), (2, 5, 0.143), (4, 7, 0.189), (8, 9, 0.256), (1, 10, 0.279)]
+\end{salida}

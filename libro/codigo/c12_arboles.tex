@@ -1,0 +1,11 @@
+\begin{codigo}
+for n in [1, 10, 50, 300]:
+    m = RandomForestClassifier(n_estimators=n, random_state=0)
+    print(f"n_estimators={n:3d}  CV={cross_val_score(m, X_tr, y_tr, cv=cv).mean():.3f}")
+\end{codigo}
+\begin{salida}
+n_estimators=  1  CV=0.897
+n_estimators= 10  CV=0.939
+n_estimators= 50  CV=0.953
+n_estimators=300  CV=0.951
+\end{salida}

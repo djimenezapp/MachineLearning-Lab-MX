@@ -1,0 +1,17 @@
+\begin{codigo}
+import numpy as np
+from sklearn.datasets import load_wine
+from sklearn.preprocessing import StandardScaler
+X, y = load_wine(return_X_y=True)
+Z = StandardScaler().fit_transform(X)
+S = np.cov(Z, rowvar=False)                       # matriz de covarianza 13x13
+valores, vectores = np.linalg.eigh(S)
+orden = valores.argsort()[::-1]
+valores, vectores = valores[orden], vectores[:, orden]
+print("Primeros valores propios:", valores[:4].round(3))
+print("Varianza explicada:", (valores / valores.sum())[:4].round(3))
+\end{codigo}
+\begin{salida}
+Primeros valores propios: [4.732 2.511 1.454 0.924]
+Varianza explicada: [0.362 0.192 0.111 0.071]
+\end{salida}

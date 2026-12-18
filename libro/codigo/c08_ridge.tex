@@ -1,0 +1,14 @@
+\begin{codigo}
+for alpha in [1e-6, 1e-3, 1e-1, 10]:
+    m = make_pipeline(PolynomialFeatures(15), StandardScaler(), Ridge(alpha=alpha))
+    m.fit(x_tr[:, None], y_tr)
+    ecm_te = mean_squared_error(y_te, m.predict(x_te[:, None]))
+    norma = np.linalg.norm(m[-1].coef_)
+    print(f"alpha={alpha:8.0e}  ECM prueba={ecm_te:7.3f}  ||w||={norma:9.2f}")
+\end{codigo}
+\begin{salida}
+alpha=   1e-06  ECM prueba=  0.135  ||w||=    68.78
+alpha=   1e-03  ECM prueba=  0.139  ||w||=     9.44
+alpha=   1e-01  ECM prueba=  0.125  ||w||=     3.23
+alpha=   1e+01  ECM prueba=  0.203  ||w||=     0.36
+\end{salida}

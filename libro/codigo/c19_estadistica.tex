@@ -1,0 +1,16 @@
+\begin{codigo}
+# Mezcla de dos normales con medias 1 y 5, desviación 1 y pesos iguales:
+# responsabilidad = probabilidad posterior de pertenecer a cada componente
+from scipy import stats
+f1, f2 = stats.norm.pdf(x, 1, 1), stats.norm.pdf(x, 5, 1)
+resp = f1 / (f1 + f2)
+for xi, r in zip(x, resp):
+    print(f"x={xi}  P(componente 1 | x)={r:.3f}")
+\end{codigo}
+\begin{salida}
+x=1.5  P(componente 1 | x)=0.998
+x=2.0  P(componente 1 | x)=0.982
+x=3.0  P(componente 1 | x)=0.500
+x=4.0  P(componente 1 | x)=0.018
+x=6.0  P(componente 1 | x)=0.000
+\end{salida}

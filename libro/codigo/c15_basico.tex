@@ -1,0 +1,22 @@
+\begin{codigo}
+import numpy as np
+from sklearn.metrics import confusion_matrix, precision_score, recall_score, f1_score, accuracy_score
+real = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])
+pred = np.array([1, 1, 1, 0, 1, 0, 0, 0, 0, 0])
+print(confusion_matrix(real, pred))
+print(f"exactitud={accuracy_score(real, pred):.2f}  precisión={precision_score(real, pred):.2f}  "
+      f"sensibilidad={recall_score(real, pred):.2f}  F1={f1_score(real, pred):.2f}")
+from sklearn.model_selection import KFold
+for i, (tr, va) in enumerate(KFold(5).split(np.arange(10)), 1):
+    print(f"pliegue {i}: validación={(va + 1).tolist()}  entrenamiento={(tr + 1).tolist()}")
+\end{codigo}
+\begin{salida}
+[[5 1]
+ [1 3]]
+exactitud=0.80  precisión=0.75  sensibilidad=0.75  F1=0.75
+pliegue 1: validación=[1, 2]  entrenamiento=[3, 4, 5, 6, 7, 8, 9, 10]
+pliegue 2: validación=[3, 4]  entrenamiento=[1, 2, 5, 6, 7, 8, 9, 10]
+pliegue 3: validación=[5, 6]  entrenamiento=[1, 2, 3, 4, 7, 8, 9, 10]
+pliegue 4: validación=[7, 8]  entrenamiento=[1, 2, 3, 4, 5, 6, 9, 10]
+pliegue 5: validación=[9, 10]  entrenamiento=[1, 2, 3, 4, 5, 6, 7, 8]
+\end{salida}

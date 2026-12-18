@@ -1,0 +1,24 @@
+\begin{codigo}
+import numpy as np
+from sklearn.cluster import DBSCAN
+x = np.array([1.0, 1.5, 2.0, 2.2, 3.1, 6.0, 8.0, 8.3, 8.5, 8.9])
+eps, minpts = 1.0, 3
+vecinos = [(np.abs(x - xi) <= eps).sum() for xi in x]
+db = DBSCAN(eps=eps, min_samples=minpts).fit(x.reshape(-1, 1))
+nucleo = np.zeros(len(x), bool); nucleo[db.core_sample_indices_] = True
+for xi, v, n, l in zip(x, vecinos, nucleo, db.labels_):
+    tipo = "núcleo" if n else ("ruido" if l == -1 else "frontera")
+    print(f"x={xi:4.1f}  vecinos(con él)={v}  {tipo:8s}  grupo={l}")
+\end{codigo}
+\begin{salida}
+x= 1.0  vecinos(con él)=3  núcleo    grupo=0
+x= 1.5  vecinos(con él)=4  núcleo    grupo=0
+x= 2.0  vecinos(con él)=4  núcleo    grupo=0
+x= 2.2  vecinos(con él)=4  núcleo    grupo=0
+x= 3.1  vecinos(con él)=2  frontera  grupo=0
+x= 6.0  vecinos(con él)=1  ruido     grupo=-1
+x= 8.0  vecinos(con él)=4  núcleo    grupo=1
+x= 8.3  vecinos(con él)=4  núcleo    grupo=1
+x= 8.5  vecinos(con él)=4  núcleo    grupo=1
+x= 8.9  vecinos(con él)=4  núcleo    grupo=1
+\end{salida}

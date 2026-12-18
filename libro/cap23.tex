@@ -1,0 +1,71 @@
+\chapter{Funciones de activación y retropropagación}
+\begin{objetivos}
+\item Comparar las funciones sigmoide, tanh y ReLU, y sus derivadas.
+\item Derivar el algoritmo de retropropagación con la regla de la cadena.
+\item Entrenar una red con NumPy y verificar el gradiente numéricamente.
+\end{objetivos}
+
+\section{Funciones de activación}
+\begin{align*}
+\sigma(z)&=\frac{1}{1+e^{-z}}, & \sigma'(z)&=\sigma(z)\big(1-\sigma(z)\big),\\
+\tanh(z)&=\frac{e^{z}-e^{-z}}{e^{z}+e^{-z}}, & \tanh'(z)&=1-\tanh^2 z,\\
+\mathrm{ReLU}(z)&=\max(0,z), & \mathrm{ReLU}'(z)&=\mathbb 1(z>0).
+\end{align*}
+\cod{23_activaciones}{Valores y derivadas en cinco puntos.}
+\figura{f23_activ}{Funciones de activación (izquierda) y sus derivadas (derecha).}
+
+La derivada de la sigmoide nunca supera 0.25 y casi se anula para $|z|$ grande. Como la retropropagación multiplica derivadas capa por capa, en redes profundas con sigmoide los gradientes se desvanecen. ReLU tiene derivada 1 en la parte positiva y es la elección habitual en capas ocultas; su riesgo es que una neurona con $z<0$ para todos los datos deje de aprender. La inicialización de los pesos debe ajustarse a la activación: Glorot para tanh y sigmoide~\cite{glorot}, He para ReLU~\cite{he}.
+
+\section{Retropropagación}
+Consideremos una red con una capa oculta ReLU y salida sigmoide, con entropía cruzada $\mathcal L$:
+\[ \vec Z_1=\vec X\vec W_1+\vec b_1,\quad \vec A_1=\mathrm{ReLU}(\vec Z_1),\quad \vec Z_2=\vec A_1\vec W_2+\vec b_2,\quad \vec A_2=\sigma(\vec Z_2). \]
+La retropropagación~\cite{rumelhart} aplica la regla de la cadena desde la salida hacia la entrada, reutilizando los resultados intermedios:
+\begin{align*}
+\frac{\partial\mathcal L}{\partial\vec Z_2}&=\tfrac1n(\vec A_2-\vec Y), &
+\frac{\partial\mathcal L}{\partial\vec W_2}&=\vec A_1^\top\frac{\partial\mathcal L}{\partial\vec Z_2},\\
+\frac{\partial\mathcal L}{\partial\vec Z_1}&=\Big(\frac{\partial\mathcal L}{\partial\vec Z_2}\vec W_2^\top\Big)\odot\mathbb 1(\vec Z_1>0), &
+\frac{\partial\mathcal L}{\partial\vec W_1}&=\vec X^\top\frac{\partial\mathcal L}{\partial\vec Z_1}.
+\end{align*}
+La expresión $\vec A_2-\vec Y$ es la simplificación que se obtiene al combinar la sigmoide con la entropía cruzada. Luego se actualiza cada parámetro con descenso de gradiente: $\theta\leftarrow\theta-\eta\,\partial\mathcal L/\partial\theta$.
+
+\section{Ejemplo básico: un paso de retropropagación a mano}
+Una red mínima con una neurona oculta ReLU y una de salida sigmoide; un solo ejemplo $x=2$, $y=1$; pesos $w_1=0.5$, $w_2=-1$, sesgos cero y $\eta=0.5$.
+
+\paragraph{Hacia adelante.} $z_1=0.5(2)=1$; $h=\mathrm{ReLU}(1)=1$; $z_2=-1(1)=-1$; $p=\sigma(-1)=0.269$; $\mathcal L=-\log0.269=1.313$.
+\paragraph{Hacia atrás.} 
+$\partial\mathcal L/\partial z_2=p-y=-0.731$;
+$\partial\mathcal L/\partial w_2=-0.731\cdot h=-0.731$;
+$\partial\mathcal L/\partial h=-0.731\cdot w_2=0.731$;
+$\partial\mathcal L/\partial z_1=0.731\cdot\mathrm{ReLU}'(1)=0.731$;
+$\partial\mathcal L/\partial w_1=0.731\cdot x=1.462$.
+\paragraph{Actualización.} $w_1=0.5-0.5(1.462)=-0.231$, $w_2=-1+0.5(0.731)=-0.635$, $b_1=-0.366$, $b_2=0.366$.
+\paragraph{Segundo paso.} La pérdida baja a 0.527, pero ahora $z_1=-0.828<0$: la ReLU da cero, su derivada también, y $w_1$ ya no recibe gradiente. La tasa $\eta=0.5$ fue tan grande que ``apagó'' la neurona. Es el problema de las \emph{neuronas muertas}, que se evita con tasas menores o variantes como Leaky ReLU.
+
+\cod{23_basico}{Verificación de los dos pasos.}
+
+\subsection{Lectura estadística: la pérdida es una verosimilitud}
+Si la red da probabilidades $p_i$ y las etiquetas siguen una distribución de Bernoulli, la verosimilitud de los datos es $\prod_ip_i^{y_i}(1-p_i)^{1-y_i}$. Su logaritmo negativo, dividido entre $n$, es exactamente la entropía cruzada. Entrenar la red con retropropagación es, por tanto, estimar sus parámetros por \emph{máxima verosimilitud}, el mismo principio de la regresión logística.
+\cod{23_estadistica}{Verificación con cuatro ejemplos.}
+
+\section{Implementación con NumPy}
+\cod{23_red}{Red 2--16--1 entrenada con retropropagación sobre medias lunas.}
+
+\section{Verificación del gradiente}
+Un error en la derivación puede producir una red que aprende ``algo'', pero mal. Se compara el gradiente analítico con la diferencia central $\frac{\mathcal L(\theta+\epsilon)-\mathcal L(\theta-\epsilon)}{2\epsilon}$:
+
+\cod{23_gradcheck}{Comparación del gradiente analítico y el numérico para un peso.}
+
+\begin{interpretacion}Los dos gradientes coinciden en ocho cifras, lo que confirma la derivación. La pérdida baja de 0.686 a 0.071 y la exactitud de entrenamiento llega a 0.974. Como no se reservó un conjunto de prueba, esta cifra mide el ajuste, no la generalización.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Inicializar todos los pesos en cero: todas las neuronas ocultas aprenden lo mismo.
+\item Usar una tasa de aprendizaje demasiado grande (la pérdida oscila o diverge).
+\item Calcular $\log(0)$; se añade un $\epsilon$ pequeño o se trabaja con \emph{logits}.
+\end{itemize}
+
+\section{Resumen}
+Las activaciones no lineales dan capacidad a la red y sus derivadas determinan el flujo del gradiente. La retropropagación calcula todas las derivadas con un recorrido hacia atrás, y la verificación numérica comprueba la implementación.
+
+\input{ejercicios/ej23}
+\material{23\_activacion\_retropropagacion.ipynb}

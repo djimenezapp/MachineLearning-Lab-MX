@@ -1,0 +1,21 @@
+\begin{codigo}
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+X, y = load_breast_cancer(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=42)
+pipe = make_pipeline(StandardScaler(), SVC())
+malla = {"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.001, 0.01, 0.1]}
+interna = GridSearchCV(pipe, malla, cv=StratifiedKFold(5, shuffle=True, random_state=1))
+externa = cross_val_score(interna, X_tr, y_tr, cv=StratifiedKFold(5, shuffle=True, random_state=2))
+interna.fit(X_tr, y_tr)
+print("Mejor CV interna:", round(interna.best_score_, 3), interna.best_params_)
+print("Estimación anidada:", externa.round(3), "media", round(externa.mean(), 3))
+print("Prueba final:", round(interna.score(X_te, y_te), 3))
+\end{codigo}
+\begin{salida}
+Mejor CV interna: 0.974 {'svc__C': 10, 'svc__gamma': 0.001}
+Estimación anidada: [1.    0.965 0.941 0.953 0.941] media 0.96
+Prueba final: 0.979
+\end{salida}

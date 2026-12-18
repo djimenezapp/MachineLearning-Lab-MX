@@ -1,0 +1,14 @@
+\begin{codigo}
+import numpy as np
+from sklearn.neural_network import MLPClassifier
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]]); y = np.array([0, 1, 1, 0])
+red = MLPClassifier(hidden_layer_sizes=(4,), activation="tanh", solver="lbfgs",
+                    random_state=1, max_iter=2000).fit(X, y)
+print("XOR con 4 neuronas ocultas:", red.predict(X), " probabilidades:",
+      red.predict_proba(X)[:, 1].round(3))
+print("Parámetros:", sum(w.size for w in red.coefs_) + sum(b.size for b in red.intercepts_))
+\end{codigo}
+\begin{salida}
+XOR con 4 neuronas ocultas: [0 1 1 0]  probabilidades: [0.    0.999 1.    0.001]
+Parámetros: 17
+\end{salida}

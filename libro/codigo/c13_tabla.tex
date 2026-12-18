@@ -1,0 +1,14 @@
+\begin{codigo}
+import pandas as pd
+r = pd.DataFrame(busq.cv_results_).pivot(index="param_svc__C",
+        columns="param_svc__gamma", values="mean_test_score")
+print(r.round(3))
+\end{codigo}
+\begin{salida}
+param_svc__gamma  0.01   0.10   1.00   10.00
+param_svc__C                                
+0.1               0.800  0.807  0.897  0.917
+1.0               0.803  0.817  0.920  0.923
+10.0              0.810  0.870  0.913  0.920
+100.0             0.803  0.903  0.927  0.907
+\end{salida}

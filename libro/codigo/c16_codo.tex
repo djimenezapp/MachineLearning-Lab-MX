@@ -1,0 +1,14 @@
+\begin{codigo}
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, adjusted_rand_score
+for k in range(2, 7):
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)
+    print(f"k={k}  SSE={km.inertia_:8.1f}  silueta={silhouette_score(X, km.labels_):.3f}")
+\end{codigo}
+\begin{salida}
+k=2  SSE=  3189.5  silueta=0.753
+k=3  SSE=   464.5  silueta=0.811
+k=4  SSE=   406.3  silueta=0.660
+k=5  SSE=   352.2  silueta=0.480
+k=6  SSE=   303.1  silueta=0.329
+\end{salida}

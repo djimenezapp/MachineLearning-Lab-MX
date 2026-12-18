@@ -1,0 +1,12 @@
+\begin{codigo}
+r = S[0, 1] / np.sqrt(S[0, 0] * S[1, 1])
+print(f"correlación r = 3 / sqrt(2.5 x 3.8) = {r:.4f}")
+R = np.corrcoef(X, rowvar=False)
+lr = np.linalg.eigvalsh(R)[::-1]
+print("valores propios de la matriz de correlación:", lr.round(4),
+      " varianza explicada por PC1:", round(lr[0] / 2, 4))
+\end{codigo}
+\begin{salida}
+correlación r = 3 / sqrt(2.5 x 3.8) = 0.9733
+valores propios de la matriz de correlación: [1.9733 0.0267]  varianza explicada por PC1: 0.9867
+\end{salida}

@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Cuente los parámetros de una red 4–5–3.
+\item Calcule el número de parámetros de la red $(64,128,64,10)$ para \texttt{digits}.
+\item Con $\vec W=\begin{psmallmatrix}1&-1\\2&0\end{psmallmatrix}$ (filas = neuronas), $\vec b=(0,-1)$ y ReLU, calcule la capa oculta para $\vec x=(1,2)$.
+\item Calcule $\mathrm{softmax}(2,1,0)$.
+\item Si la clase verdadera es la primera, ¿cuál es la entropía cruzada del ejercicio anterior?
+\item Diseñe con función escalón una neurona que calcule NOR y otra que calcule AND.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 1 y 2 con \texttt{coefs\_} e \texttt{intercepts\_}.
+\item Repita la comparación de \texttt{digits} con cinco semillas y reporte media y desviación estándar.
+\item Ajuste \texttt{MLPRegressor} a \texttt{diabetes} y compárelo con la regresión múltiple.
+\item Grafique \texttt{loss\_curve\_} con \texttt{learning\_rate\_init} de 0.0001, 0.001 y 0.1.
+\item Implemente el paso hacia adelante de un MLP con NumPy usando los pesos de un modelo de scikit-learn y verifique las probabilidades.
+\item Compare \texttt{solver=\"adam\"}, \texttt{\"sgd\"} y \texttt{\"lbfgs\"} en medias lunas.
+\end{enumerate}

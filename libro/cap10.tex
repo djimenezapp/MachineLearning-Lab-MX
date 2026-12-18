@@ -1,0 +1,66 @@
+\chapter{K vecinos más cercanos (KNN)}
+\begin{objetivos}
+\item Describir KNN como un método basado en instancias.
+\item Comprender el efecto de la métrica de distancia y de la escala de las variables.
+\item Seleccionar $k$ mediante validación cruzada.
+\end{objetivos}
+
+\section{Idea del método}
+KNN no construye un modelo explícito: guarda los datos de entrenamiento y, para clasificar un punto nuevo $\vec x$, busca sus $k$ vecinos más cercanos $N_k(\vec x)$ y asigna la clase mayoritaria~\cite{cover}:
+\[ \hat y=\argmax_c\sum_{i\in N_k(\vec x)}\mathbb 1(y_i=c). \]
+En regresión se promedia la respuesta de los vecinos. Tan et al.~\cite{tan} lo clasifican como un \emph{aprendiz perezoso}: el entrenamiento es inmediato, pero cada predicción requiere comparar con todo el conjunto.
+
+\section{Distancias y escala}
+La distancia más usada es la de Minkowski, $d(\vec a,\vec b)=\big(\sum_j|a_j-b_j|^q\big)^{1/q}$, que con $q=2$ es la euclidiana y con $q=1$ la de Manhattan. Si una variable tiene un rango mucho mayor que las demás, domina la distancia. Por eso se estandariza cada variable: $z_j=(x_j-\bar x_j)/s_j$, con media y desviación calculadas solo con el entrenamiento.
+
+\cod{10_datos}{Conjunto \texttt{wine}: 178 vinos, 13 medidas químicas, 3 cultivares.}
+\cod{10_escala}{Efecto de estandarizar.}
+
+\begin{interpretacion}\texttt{proline} varía entre 278 y 1680, mientras que \texttt{alcohol} lo hace entre 11 y 14.8. Sin escalar, la distancia es prácticamente la diferencia en \texttt{proline} y la exactitud es de 0.71; al estandarizar sube a 0.96. Ningún algoritmo cambió: solo la geometría del espacio.\end{interpretacion}
+
+\section{Ejemplo básico: ¿limón o naranja?}
+Seis frutas descritas por peso y diámetro (datos inventados). Llega una fruta nueva de 115\,g y 7.3\,cm.
+
+\begin{table}[htbp]\centering\small\caption{Distancias euclidianas a la fruta nueva, sin escalar.}
+\begin{tabular}{rrlr}\toprule Peso (g) & Diámetro (cm) & Fruta & Distancia\\\midrule
+70&5.0&limón&45.06\\80&5.5&limón&35.05\\90&5.8&limón&25.04\\150&7.0&naranja&35.00\\170&7.5&naranja&55.00\\160&7.8&naranja&45.00\\\bottomrule\end{tabular}\end{table}
+
+\paragraph{Paso 1. Distancia.} Para la tercera fruta: $\sqrt{(115-90)^2+(7.3-5.8)^2}=\sqrt{625+2.25}=25.04$. El diámetro casi no cuenta: 1.5\,cm frente a 25\,g.
+\paragraph{Paso 2. Votación sin escalar.} Con $k=1$ gana limón; con $k=3$ (25.04, 35.00, 35.05) hay dos limones y una naranja: limón.
+\paragraph{Paso 3. Estandarizar.} El peso tiene media 120 y desviación 40.8; el diámetro, media 6.43 y desviación 1.05. En unidades estándar, un diámetro de 7.3 es típico de naranja, y los tres vecinos más cercanos son naranjas.
+
+La predicción cambió solo por la escala. En este caso la decisión estandarizada parece más razonable, porque el diámetro distingue mejor las frutas que el peso.
+
+\cod{10_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: puntuaciones $z$ e intervalo para la exactitud}
+Estandarizar es calcular la puntuación $z=(x-\bar x)/s$. Para la fruta nueva, el peso queda en $z=(115-120)/40.8=-0.12$ (prácticamente en la media) y el diámetro en $z=0.82$ (por encima de la media, del lado de las naranjas). Con $z$, ambas variables hablan el mismo idioma.
+
+La exactitud en prueba también tiene incertidumbre. Si un modelo acierta $k$ de $m$ casos, el número de aciertos sigue una distribución binomial, y el intervalo de Wilson~\cite{wilson} da un rango razonable para la exactitud verdadera aun con proporciones cercanas a 1.
+\cod{10_estadistica}{Puntuaciones $z$ e intervalo de Wilson para 53 aciertos de 54.}
+Una exactitud de 0.981 en 54 vinos es compatible con valores verdaderos entre 0.90 y 0.997: los 54 casos de prueba no alcanzan para distinguir entre modelos que difieren en uno o dos puntos porcentuales.
+
+\section{Elección de $k$}
+Con $k=1$ la frontera sigue cada punto de entrenamiento (varianza alta, exactitud de entrenamiento 1); con $k$ grande se suaviza hasta predecir la clase mayoritaria (sesgo alto). Conviene usar $k$ impar en problemas binarios para evitar empates.
+
+\cod{10_k}{Validación cruzada para varios valores de $k$.}
+\figura[0.75]{f10_knn}{Exactitud de entrenamiento y de validación cruzada contra $k$ en \texttt{wine}.}
+\cod{10_final}{Evaluación final con el $k$ elegido.}
+
+Las diferencias entre $k=5$ y $k=41$ son de una o dos observaciones por pliegue; cualquier valor en ese intervalo es razonable.
+
+\section{La maldición de la dimensión}
+En muchas dimensiones, las distancias entre puntos tienden a parecerse, de modo que el ``vecino más cercano'' deja de ser informativo y el número de datos necesario crece exponencialmente. KNN funciona mejor con pocas variables relevantes; reducir la dimensión (capítulo~20) o seleccionar variables suele ayudar.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No escalar, o escalar con estadísticas de todo el conjunto antes de partir.
+\item Usar KNN con decenas de miles de registros sin estructuras de búsqueda (árboles KD o \emph{ball tree}).
+\item Incluir variables irrelevantes, que agregan ruido a la distancia.
+\end{itemize}
+
+\section{Resumen}
+KNN predice con los vecinos más cercanos; su desempeño depende de la métrica, la escala y $k$, que se elige por validación cruzada.
+
+\input{ejercicios/ej10}
+\material{10\_knn.ipynb}

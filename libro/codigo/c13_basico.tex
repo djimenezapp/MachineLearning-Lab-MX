@@ -1,0 +1,15 @@
+\begin{codigo}
+import numpy as np
+from sklearn.svm import SVC
+x = np.array([[1.], [2.], [4.], [5.]]); y = np.array([-1, -1, 1, 1])
+svm = SVC(kernel="linear", C=1e6).fit(x, y)
+w, b = svm.coef_[0, 0], svm.intercept_[0]
+print(f"w={w:.3f}  b={b:.3f}  frontera x={-b / w:.2f}  margen=2/|w|={2 / abs(w):.2f}")
+print("Vectores de soporte:", svm.support_vectors_.ravel())
+print("y_i (w x_i + b):", (y * (w * x.ravel() + b)).round(3))
+\end{codigo}
+\begin{salida}
+w=1.000  b=-3.000  frontera x=3.00  margen=2/|w|=2.00
+Vectores de soporte: [2. 4.]
+y_i (w x_i + b): [2. 1. 1. 2.]
+\end{salida}

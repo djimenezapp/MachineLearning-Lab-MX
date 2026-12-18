@@ -1,0 +1,67 @@
+\chapter{Random Forest y otros ensambles}
+\begin{objetivos}
+\item Explicar por qué combinar modelos reduce el error.
+\item Distinguir bagging, Random Forest y boosting.
+\item Usar el error \emph{out-of-bag} y las medidas de importancia de variables.
+\end{objetivos}
+
+\section{Por qué funcionan los ensambles}
+Si promediamos $B$ modelos con varianza $\sigma^2$ y correlación $\rho$ entre sí, la varianza del promedio es
+\[ \rho\,\sigma^2+\frac{1-\rho}{B}\,\sigma^2 . \]
+Al aumentar $B$ el segundo término desaparece, pero el primero no: la ganancia depende de que los modelos sean poco correlacionados~\cite{hastie}. Los árboles profundos son ideales para promediar porque tienen sesgo bajo y varianza alta.
+
+\section{Bagging}
+\emph{Bootstrap aggregating}~\cite{bagging}: se generan $B$ muestras con reemplazo del entrenamiento, se ajusta un árbol a cada una y se vota (o promedia). Cada muestra bootstrap deja fuera, en promedio, una fracción $(1-1/n)^n\approx e^{-1}\approx36.8\,\%$ de las observaciones; con ellas se calcula el error \emph{out-of-bag} (OOB), una validación gratuita.
+
+\section{Random Forest}
+Random Forest~\cite{breiman} agrega una segunda fuente de aleatoriedad: en cada división solo se considera un subconjunto aleatorio de $m$ variables (por defecto $m=\sqrt p$ en clasificación). Esto reduce la correlación $\rho$ entre árboles, sobre todo cuando unas pocas variables dominan.
+
+\section{Boosting}
+En lugar de entrenar modelos independientes, el boosting los entrena en secuencia y cada uno corrige a los anteriores. AdaBoost~\cite{adaboost} aumenta el peso de las observaciones mal clasificadas; gradient boosting~\cite{friedman} ajusta cada árbol pequeño al gradiente negativo de la pérdida (en regresión cuadrática, a los residuos):
+\[ F_m(\vec x)=F_{m-1}(\vec x)+\nu\,h_m(\vec x),\qquad 0<\nu\le1 . \]
+El boosting reduce principalmente el sesgo; requiere controlar la tasa $\nu$, el número de árboles y su profundidad. XGBoost, LightGBM y \texttt{HistGradientBoostingClassifier} son implementaciones eficientes de la misma idea~\cite{xgboost}.
+
+\section{Ejemplo básico: el voto de varios clasificadores}
+Supongamos tres clasificadores que aciertan cada uno el 70\,\% de las veces y que se equivocan de forma independiente. La mayoría acierta si al menos dos aciertan:
+\[ P=\binom32(0.7)^2(0.3)+\binom33(0.7)^3=0.441+0.343=0.784 . \]
+\cod{12_basico}{Probabilidad de acierto de la mayoría y una muestra bootstrap.}
+
+Con 25 clasificadores independientes la mayoría acertaría el 98.3\,\% de las veces. En la realidad los árboles están correlacionados, porque aprenden de los mismos datos, y la mejora es mucho menor; por eso Random Forest busca reducir esa correlación. La muestra bootstrap de 8 filas repitió las filas 2 y 7 tres veces y dejó fuera las filas 3, 4, 6 y 8, que sirven para la estimación OOB de ese árbol. Aquí quedó fuera el 50\,\%, contra el 36.8\,\% esperado en promedio: con pocas filas, la variación es grande.
+
+\subsection{Lectura estadística: distribución binomial y bootstrap}
+El cálculo del voto mayoritario es la \emph{distribución binomial}: el número de clasificadores que aciertan, $K$, sigue $\mathrm{Bin}(B,p)$ y $P(\text{mayoría})=P(K>B/2)$. El mismo remuestreo con reemplazo que usa bagging sirve para medir incertidumbre: el \emph{bootstrap}~\cite{efrontib}. Para estimar el error estándar de un estadístico, se remuestrean los datos muchas veces y se calcula el estadístico en cada remuestra; los percentiles 2.5 y 97.5 forman un intervalo de confianza.
+\cod{12_estadistica}{Intervalo bootstrap para la exactitud media de cinco pliegues (valores ilustrativos).}
+El error estándar bootstrap (0.0063) es parecido al clásico $s/\sqrt n$ (0.0071). Con solo cinco valores el bootstrap es aproximado, pero no requiere ninguna fórmula: funciona igual para la mediana, el AUC o cualquier otro estadístico.
+
+\section{Comparación en el diagnóstico de cáncer}
+\cod{12_datos}{Datos y validación cruzada estratificada.}
+\cod{12_comparacion}{Cinco modelos con el mismo protocolo.}
+
+\begin{interpretacion}Todos los ensambles superan al árbol individual (0.913). AdaBoost obtiene la media más alta (0.974); las diferencias entre bagging, Random Forest y gradient boosting (0.944–0.951) son menores que su desviación estándar entre pliegues, de modo que no permiten declarar un ganador. Los hiperparámetros están en sus valores por defecto; un ajuste (capítulo~15) podría cambiar el orden.\end{interpretacion}
+
+\cod{12_arboles}{Efecto del número de árboles.}
+
+Agregar árboles no produce sobreajuste en Random Forest; la mejora se estabiliza a partir de unas decenas.
+
+\section{OOB e importancia de variables}
+\cod{12_oob}{Error out-of-bag e importancia por disminución de impureza.}
+\figura[0.75]{f12_rf}{Diez variables con mayor importancia por impureza en el Random Forest.}
+
+La importancia por impureza suma la reducción de Gini que aporta cada variable en todos los árboles. Está sesgada hacia variables con muchos valores y reparte el crédito entre variables correlacionadas. La importancia por permutación mide cuánto empeora el modelo en prueba al desordenar una variable:
+
+\cod{12_permutacion}{Importancia por permutación en prueba.}
+
+Los valores son muy pequeños porque las variables de tamaño (\texttt{radius}, \texttt{perimeter}, \texttt{area}) son casi redundantes: al permutar una, las otras conservan la información. Ninguna medida de importancia indica causalidad.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Esperar que un ensamble corrija datos mal etiquetados o con fuga de información.
+\item Usar demasiados árboles profundos en boosting sin reducir la tasa de aprendizaje.
+\item Interpretar importancias como efectos causales o con signo.
+\end{itemize}
+
+\section{Resumen}
+Bagging y Random Forest reducen la varianza promediando árboles poco correlacionados; el boosting reduce el sesgo con modelos secuenciales. El OOB y la importancia por permutación ayudan a evaluar e interpretar.
+
+\input{ejercicios/ej12}
+\material{12\_random\_forest\_ensambles.ipynb}

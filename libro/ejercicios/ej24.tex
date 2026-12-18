@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule el tamaño de salida para: (a) entrada 28, filtro 5, relleno 2, paso 1; (b) entrada 32, filtro 3, relleno 0, paso 2.
+\item Aplique el filtro $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ a $X=\begin{pmatrix}1&2&0&1\\0&1&3&1\\2&0&1&0\\1&1&0&2\end{pmatrix}$ (sin relleno, paso 1).
+\item Aplique max-pooling $2\times2$ con paso 2 a la matriz $X$ del ejercicio anterior.
+\item Repita con average-pooling.
+\item ¿Cuántos parámetros tiene una capa convolucional con 3 canales de entrada y 16 filtros de $3\times3$?
+\item Compare con una capa densa que conecte una imagen de $32\times32\times3$ con 16 neuronas.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 2 a 4 con NumPy.
+\item Diseñe un filtro de bordes horizontales y aplíquelo al dígito del código~24.2.
+\item En Colab, agregue una segunda capa convolucional a la red de PyTorch y compare.
+\item Entrene la red de PyTorch con MNIST (\texttt{torchvision.datasets.MNIST}) y reporte la exactitud de prueba.
+\item Visualice los 16 filtros aprendidos por la CNN en NumPy como imágenes de $3\times3$.
+\item Desplace las imágenes de prueba un píxel y compare cuánto cae la exactitud de la CNN y de la regresión logística.
+\end{enumerate}

@@ -1,0 +1,10 @@
+\begin{codigo}
+pred = modelo.predict(x_te.reshape(-1, 1))
+residuos = y_te - pred
+print("Media de residuos:", round(residuos.mean(), 2))
+print("Desv. estándar de residuos:", round(residuos.std(ddof=1), 2))
+\end{codigo}
+\begin{salida}
+Media de residuos: 0.23
+Desv. estándar de residuos: 61.72
+\end{salida}

@@ -1,0 +1,24 @@
+\begin{codigo}
+import numpy as np
+x, y = 2.0, 1.0                     # un ejemplo
+w1, w2, b1, b2 = 0.5, -1.0, 0.0, 0.0
+eta = 0.5
+for paso in range(2):
+    z1 = w1 * x + b1; h = max(0.0, z1)          # neurona oculta ReLU
+    z2 = w2 * h + b2; p = 1 / (1 + np.exp(-z2))  # salida sigmoide
+    L = -np.log(p)                               # y = 1
+    dz2 = p - y; dw2 = dz2 * h; db2 = dz2
+    dh = dz2 * w2; dz1 = dh * (z1 > 0); dw1 = dz1 * x; db1 = dz1
+    print(f"paso {paso}: z1={z1:.3f} h={h:.3f} z2={z2:.3f} p={p:.4f} L={L:.4f}")
+    print(f"   dL/dz2={dz2:.4f} dL/dw2={dw2:.4f} dL/dh={dh:.4f} dL/dw1={dw1:.4f}")
+    w1 -= eta * dw1; b1 -= eta * db1; w2 -= eta * dw2; b2 -= eta * db2
+    print(f"   nuevos: w1={w1:.4f} b1={b1:.4f} w2={w2:.4f} b2={b2:.4f}")
+\end{codigo}
+\begin{salida}
+paso 0: z1=1.000 h=1.000 z2=-1.000 p=0.2689 L=1.3133
+   dL/dz2=-0.7311 dL/dw2=-0.7311 dL/dh=0.7311 dL/dw1=1.4621
+   nuevos: w1=-0.2311 b1=-0.3655 w2=-0.6345 b2=0.3655
+paso 1: z1=-0.828 h=0.000 z2=0.366 p=0.5904 L=0.5270
+   dL/dz2=-0.4096 dL/dw2=-0.0000 dL/dh=0.2599 dL/dw1=0.0000
+   nuevos: w1=-0.2311 b1=-0.3655 w2=-0.6345 b2=0.5703
+\end{salida}

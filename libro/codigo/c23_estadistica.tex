@@ -1,0 +1,11 @@
+\begin{codigo}
+# La entropía cruzada es menos la log-verosimilitud de una Bernoulli
+ys = np.array([1, 0, 1, 1]); ps = np.array([0.9, 0.2, 0.6, 0.7])
+verosimilitud = np.prod(ps ** ys * (1 - ps) ** (1 - ys))
+print(f"verosimilitud={verosimilitud:.4f}  -log(verosimilitud)/n={-np.log(verosimilitud) / 4:.4f}")
+print(f"entropía cruzada media={-np.mean(ys * np.log(ps) + (1 - ys) * np.log(1 - ps)):.4f}")
+\end{codigo}
+\begin{salida}
+verosimilitud=0.3024  -log(verosimilitud)/n=0.2990
+entropía cruzada media=0.2990
+\end{salida}

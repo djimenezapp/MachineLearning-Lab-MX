@@ -1,0 +1,11 @@
+\begin{codigo}
+malla = {"svc__C": [0.1, 1, 10, 100], "svc__gamma": [0.01, 0.1, 1, 10]}
+busq = GridSearchCV(make_pipeline(StandardScaler(), SVC(kernel="rbf")), malla, cv=5)
+busq.fit(X_tr, y_tr)
+print("Mejor combinación:", busq.best_params_, " CV:", round(busq.best_score_, 3))
+print("Exactitud en prueba:", round(busq.score(X_te, y_te), 3))
+\end{codigo}
+\begin{salida}
+Mejor combinación: {'svc__C': 100, 'svc__gamma': 1}  CV: 0.927
+Exactitud en prueba: 0.89
+\end{salida}

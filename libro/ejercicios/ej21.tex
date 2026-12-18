@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Entrene AND con $\eta=1$, $\vec w=(0,0)$, $b=0$ y etiquetas $\{-1,+1\}$. Escriba $(\vec w,b)$ después de cada ejemplo de la primera época.
+\item Con $\vec w=(2,2)$ y $b=-1$, clasifique los cuatro puntos de la tabla de verdad. ¿Qué función lógica representa?
+\item Proponga pesos y sesgo para NAND.
+\item Calcule la distancia del punto $(1,1)$ a la recta $x_1+x_2-0.5=0$.
+\item Agregue la variable $x_3=x_1x_2$ y encuentre pesos que resuelvan XOR con un solo perceptrón.
+\item Un ejemplo $(\vec x,y)=((2,1),+1)$ está mal clasificado con $\vec w=(-1,0)$, $b=0$. Aplique una actualización con $\eta=0.5$.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 1 y 2 con la clase \texttt{Perceptron} del capítulo.
+\item Compare con \texttt{sklearn.linear\_model.Perceptron} en versicolor frente a virginica.
+\item Implemente el perceptrón promediado y compárelo en datos no separables.
+\item Grafique la frontera del perceptrón después de cada época en el ejemplo de Iris.
+\item Estudie el efecto de $\eta$ en el número de épocas para datos estandarizados y sin estandarizar.
+\item Aplique el perceptrón a Breast Cancer y compárelo con la regresión logística.
+\end{enumerate}

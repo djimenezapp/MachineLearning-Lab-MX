@@ -1,0 +1,14 @@
+\begin{codigo}
+from scipy import stats
+z_peso = (115 - X[:, 0].mean()) / X[:, 0].std()
+z_diam = (7.3 - X[:, 1].mean()) / X[:, 1].std()
+print(f"puntuaciones z de la fruta nueva: peso={z_peso:.2f}  diámetro={z_diam:.2f}")
+# Intervalo de confianza para una exactitud: 53 aciertos de 54 en prueba (cap. 10, k=15)
+aciertos, m = 53, 54
+ic = stats.binomtest(aciertos, m).proportion_ci(method="wilson")
+print(f"exactitud={aciertos / m:.3f}  IC95 (Wilson)=[{ic.low:.3f}, {ic.high:.3f}]")
+\end{codigo}
+\begin{salida}
+puntuaciones z de la fruta nueva: peso=-0.12  diámetro=0.82
+exactitud=0.981  IC95 (Wilson)=[0.902, 0.997]
+\end{salida}

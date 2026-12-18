@@ -1,0 +1,22 @@
+\begin{codigo}
+# ¿Cuántas épocas tarda el perceptrón? Depende del orden de los datos.
+epocas = []
+rng = np.random.default_rng(0)
+for rep in range(1000):
+    w = np.zeros(2); b = 0.0
+    for epoca in range(1, 51):
+        cambios = 0
+        for i in rng.permutation(4):
+            if y[i] * (w @ X[i] + b) <= 0:
+                w = w + y[i] * X[i]; b = b + y[i]; cambios += 1
+        if cambios == 0: break
+    epocas.append(epoca)
+epocas = np.array(epocas)
+print(f"media={epocas.mean():.2f}  desv. estándar={epocas.std(ddof=1):.2f}  "
+      f"mediana={np.median(epocas):.0f}  mín={epocas.min()}  máx={epocas.max()}")
+v, f = np.unique(epocas, return_counts=True); print("frecuencias:", dict(zip(v.tolist(), f.tolist())))
+\end{codigo}
+\begin{salida}
+media=5.99  desv. estándar=0.75  mediana=6  mín=5  máx=8
+frecuencias: {5: 262, 6: 505, 7: 212, 8: 21}
+\end{salida}

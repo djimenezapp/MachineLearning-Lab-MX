@@ -1,0 +1,62 @@
+\chapter{Fuzzy C-Means}
+\begin{objetivos}
+\item Distinguir el agrupamiento duro del difuso.
+\item Derivar las ecuaciones de actualización de Fuzzy C-Means (FCM).
+\item Interpretar el grado de pertenencia y el efecto del exponente $m$.
+\end{objetivos}
+
+\section{Pertenencia gradual}
+En K-Means cada punto pertenece a un solo grupo. En el agrupamiento difuso, cada punto $\vec x_i$ tiene un grado de pertenencia $u_{ij}\in[0,1]$ a cada grupo $j$, con $\sum_j u_{ij}=1$. Es útil cuando las fronteras son graduales, por ejemplo al clasificar zonas de riesgo o perfiles de pacientes que comparten rasgos.
+
+\section{Función objetivo y actualizaciones}
+FCM~\cite{bezdek} minimiza
+\[ J_m=\sum_{i=1}^n\sum_{j=1}^c u_{ij}^m\,\lVert\vec x_i-\vec v_j\rVert^2,\qquad m>1, \]
+donde $\vec v_j$ son los centros y $m$ el exponente de difusividad. Con multiplicadores de Lagrange para la restricción $\sum_j u_{ij}=1$ se obtienen las actualizaciones alternadas
+\[ \vec v_j=\frac{\sum_i u_{ij}^m\vec x_i}{\sum_i u_{ij}^m},\qquad u_{ij}=\left[\sum_{k=1}^c\left(\frac{\lVert\vec x_i-\vec v_j\rVert}{\lVert\vec x_i-\vec v_k\rVert}\right)^{\frac{2}{m-1}}\right]^{-1}. \]
+Los centros son medias ponderadas por pertenencia; la pertenencia es mayor cuanto más cerca está el punto del centro, en relación con los demás. Cuando $m\to1$, FCM se reduce a K-Means; cuando $m\to\infty$, todas las pertenencias tienden a $1/c$.
+
+\section{Ejemplo básico: pertenencias con dos centros}
+Con dos centros fijos en $v_1=1$ y $v_2=5$ y $m=2$, la fórmula de pertenencia se simplifica a
+\[ u_{i1}=\frac{1}{1+(d_{i1}/d_{i2})^2}. \]
+
+\begin{table}[htbp]\centering\small\caption{Pertenencias de cinco puntos.}
+\begin{tabular}{rrrrr}\toprule $x$ & $d_1$ & $d_2$ & $u_1$ & $u_2$\\\midrule
+1.5&0.5&3.5&0.980&0.020\\2&1&3&0.900&0.100\\3&2&2&0.500&0.500\\4&3&1&0.100&0.900\\6&5&1&0.038&0.962\\\bottomrule\end{tabular}\end{table}
+
+Para $x=2$: $u_1=1/(1+(1/3)^2)=1/(1+0.111)=0.9$. El punto $x=3$ está a la misma distancia de ambos centros y pertenece 50\,\% a cada grupo; K-Means lo habría asignado completo a uno. Con estas pertenencias, la actualización de centros da $v_1=1.90$ y $v_2=4.79$: cada centro se mueve hacia los puntos que más le pertenecen.
+
+\cod{19_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: pertenencia difusa y probabilidad}
+Un modelo de mezcla de normales~\cite{bruce} supone que los datos provienen de varias distribuciones normales y calcula, con el teorema de Bayes, la probabilidad posterior de que cada punto provenga de cada componente:
+\[ P(1\mid x)=\frac{\pi_1 f_1(x)}{\pi_1f_1(x)+\pi_2f_2(x)}. \]
+\cod{19_estadistica}{Probabilidades posteriores con dos normales, $\mu=1$ y $\mu=5$, $\sigma=1$.}
+Para $x=2$, FCM da una pertenencia de 0.90 y la mezcla, una probabilidad de 0.98. Las dos coinciden en $x=3$ (0.5), pero la mezcla decae mucho más rápido porque usa la forma de la normal, mientras que FCM usa un cociente de distancias. La pertenencia difusa describe cercanía; la probabilidad posterior proviene de un modelo estadístico que puede evaluarse con la verosimilitud.
+
+\section{Implementación}
+scikit-learn no incluye FCM, por lo que lo implementamos con NumPy (también existe el paquete \texttt{scikit-fuzzy}).
+
+\cod{19_fcm}{Fuzzy C-Means con NumPy.}
+\cod{19_ejemplo}{Tres grupos simulados que se traslapan.}
+\figura[0.65]{f19_fcm}{Pertenencia máxima de cada punto; los colores claros indican mayor certeza, y las zonas oscuras entre grupos, ambigüedad.}
+
+\cod{19_ambiguos}{Puntos ambiguos.}
+
+\begin{interpretacion}41 de 300 puntos tienen pertenencia máxima menor que 0.6. El punto $(1.38,0.56)$ está casi equidistante de los tres centros y reparte su pertenencia (0.28, 0.40, 0.33). K-Means lo habría asignado a un grupo sin advertir esa incertidumbre.\end{interpretacion}
+
+\section{El exponente $m$}
+\cod{19_m}{Pertenencia máxima media para tres valores de $m$.}
+El valor habitual es $m=2$. Valores mayores producen particiones más difusas; conviene elegirlo junto con $c$ usando índices como el coeficiente de partición $\frac1n\sum_{i,j}u_{ij}^2$.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Interpretar la pertenencia como probabilidad: no proviene de un modelo probabilístico.
+\item Olvidar que FCM hereda los supuestos de K-Means (grupos esféricos, sensibilidad a la escala y al número de grupos).
+\item Convertir de inmediato a etiquetas duras y perder la información de incertidumbre.
+\end{itemize}
+
+\section{Resumen}
+FCM asigna grados de pertenencia mediante actualizaciones alternadas de centros y pertenencias; el exponente $m$ controla la difusividad.
+
+\input{ejercicios/ej19}
+\material{19\_fuzzy\_cmeans.ipynb}

@@ -1,0 +1,23 @@
+\begin{codigo}
+import numpy as np
+from sklearn.datasets import load_digits
+digitos = load_digits()
+img = digitos.images[0] / 16                               # un "0" de 8x8
+borde_v = np.array([[1, 0, -1], [1, 0, -1], [1, 0, -1]])   # detector de bordes verticales
+def conv2d(x, k):                                          # correlación 'valid', paso 1
+    H, W = x.shape; kh, kw = k.shape
+    return np.array([[np.sum(x[i:i + kh, j:j + kw] * k) for j in range(W - kw + 1)]
+                     for i in range(H - kh + 1)])
+mapa = conv2d(img, borde_v)
+print("Tamaño de entrada:", img.shape, " mapa de activación:", mapa.shape)
+print(mapa.round(1))
+\end{codigo}
+\begin{salida}
+Tamaño de entrada: (8, 8)  mapa de activación: (6, 6)
+[[-2.1 -1.7  0.9  0.2  0.4  1.7]
+ [-2.5 -0.6  1.9 -1.1 -0.7  2.1]
+ [-2.2  0.6  2.2 -1.6 -1.5  1.8]
+ [-1.9  0.8  1.9 -1.8 -1.4  1.8]
+ [-2.1  0.4  1.4 -1.8 -0.2  2.1]
+ [-1.9 -0.8  0.6 -0.4  0.9  1.5]]
+\end{salida}

@@ -1,0 +1,10 @@
+\begin{codigo}
+maximo = U.max(axis=1)
+print("Puntos con pertenencia máxima < 0.6:", np.sum(maximo < 0.6))
+i = maximo.argmin()
+print("Punto más ambiguo:", X[i].round(2), " pertenencias:", U[i].round(3))
+\end{codigo}
+\begin{salida}
+Puntos con pertenencia máxima < 0.6: 41
+Punto más ambiguo: [1.38 0.56]  pertenencias: [0.276 0.398 0.326]
+\end{salida}

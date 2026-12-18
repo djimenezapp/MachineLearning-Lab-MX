@@ -1,0 +1,10 @@
+\begin{codigo}
+# Estimadores de mínimos cuadrados (fórmulas cerradas)
+x_bar, y_bar = x_tr.mean(), y_tr.mean()
+b1 = np.sum((x_tr - x_bar) * (y_tr - y_bar)) / np.sum((x_tr - x_bar) ** 2)
+b0 = y_bar - b1 * x_bar
+print(f"b0 = {b0:.2f}   b1 = {b1:.2f}")
+\end{codigo}
+\begin{salida}
+b0 = 152.08   b1 = 975.28
+\end{salida}

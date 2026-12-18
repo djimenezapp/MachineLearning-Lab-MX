@@ -1,0 +1,11 @@
+\begin{codigo}
+from sklearn.decomposition import PCA
+pca = PCA().fit(Z)
+print("sklearn:", pca.explained_variance_ratio_[:4].round(3))
+acum = np.cumsum(pca.explained_variance_ratio_)
+print("Componentes para 80 % y 95 %:", np.argmax(acum >= 0.80) + 1, np.argmax(acum >= 0.95) + 1)
+\end{codigo}
+\begin{salida}
+sklearn: [0.362 0.192 0.111 0.071]
+Componentes para 80 % y 95 %: 5 10
+\end{salida}

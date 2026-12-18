@@ -1,0 +1,21 @@
+\begin{codigo}
+import numpy as np
+class Perceptron:
+    def __init__(self, eta=0.1, epocas=50, semilla=0):
+        self.eta, self.epocas, self.semilla = eta, epocas, semilla
+    def fit(self, X, y):                      # y en {-1, +1}
+        rng = np.random.default_rng(self.semilla)
+        self.w = np.zeros(X.shape[1]); self.b = 0.0; self.errores = []
+        for _ in range(self.epocas):
+            errores = 0
+            for i in rng.permutation(len(X)):
+                if y[i] * (X[i] @ self.w + self.b) <= 0:     # mal clasificado
+                    self.w += self.eta * y[i] * X[i]          # regla de Rosenblatt
+                    self.b += self.eta * y[i]
+                    errores += 1
+            self.errores.append(errores)
+            if errores == 0: break
+        return self
+    def predict(self, X):
+        return np.where(X @ self.w + self.b > 0, 1, -1)
+\end{codigo}

@@ -1,0 +1,15 @@
+\begin{codigo}
+from sklearn.metrics import (confusion_matrix, accuracy_score, precision_score,
+                             recall_score, f1_score, roc_auc_score, log_loss)
+print(confusion_matrix(y_te, pred))
+print(f"Exactitud={accuracy_score(y_te, pred):.3f}  "
+      f"Precisión={precision_score(y_te, pred):.3f}  "
+      f"Sensibilidad={recall_score(y_te, pred):.3f}  F1={f1_score(y_te, pred):.3f}")
+print(f"AUC-ROC={roc_auc_score(y_te, p):.3f}  Log-loss={log_loss(y_te, p):.3f}")
+\end{codigo}
+\begin{salida}
+[[52  1]
+ [ 1 89]]
+Exactitud=0.986  Precisión=0.989  Sensibilidad=0.989  F1=0.989
+AUC-ROC=0.998  Log-loss=0.068
+\end{salida}

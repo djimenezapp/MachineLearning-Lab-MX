@@ -1,0 +1,11 @@
+\begin{codigo}
+# Ejemplo trabajado: prevalencia 1 %, sensibilidad 90 %, especificidad 95 %
+p_e = 0.01; sens = 0.90; espec = 0.95
+p_pos = sens * p_e + (1 - espec) * (1 - p_e)
+print("P(positivo) =", round(p_pos, 4))
+print("P(enfermedad | positivo) =", round(sens * p_e / p_pos, 3))
+\end{codigo}
+\begin{salida}
+P(positivo) = 0.0585
+P(enfermedad | positivo) = 0.154
+\end{salida}

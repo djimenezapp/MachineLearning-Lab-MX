@@ -1,0 +1,11 @@
+\begin{codigo}
+ruta = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_tr, y_tr)
+mejor = max(ruta.ccp_alphas[:-1], key=lambda a: cross_val_score(
+    DecisionTreeClassifier(ccp_alpha=a, random_state=0), X_tr, y_tr, cv=5).mean())
+podado = DecisionTreeClassifier(ccp_alpha=mejor, random_state=0).fit(X_tr, y_tr)
+print(f"ccp_alpha={mejor:.4f}  hojas={podado.get_n_leaves()}  "
+      f"exactitud prueba={podado.score(X_te, y_te):.3f}")
+\end{codigo}
+\begin{salida}
+ccp_alpha=0.0063  hojas=6  exactitud prueba=0.944
+\end{salida}

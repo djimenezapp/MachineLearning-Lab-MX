@@ -1,0 +1,10 @@
+\begin{codigo}
+for m in [1.5, 2.0, 3.0]:
+    U, V, J, n = fuzzy_cmeans(X, 3, m=m)
+    print(f"m={m}  pertenencia máxima media={U.max(axis=1).mean():.3f}")
+\end{codigo}
+\begin{salida}
+m=1.5  pertenencia máxima media=0.924
+m=2.0  pertenencia máxima media=0.804
+m=3.0  pertenencia máxima media=0.622
+\end{salida}

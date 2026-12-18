@@ -1,0 +1,12 @@
+\begin{codigo}
+import numpy as np, pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+
+X, y = load_diabetes(return_X_y=True, as_frame=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+print(X.columns.tolist())
+\end{codigo}
+\begin{salida}
+['age', 'sex', 'bmi', 'bp', 's1', 's2', 's3', 's4', 's5', 's6']
+\end{salida}

@@ -1,0 +1,20 @@
+\begin{codigo}
+from math import comb
+p = 0.7                      # exactitud de cada clasificador independiente
+for B in [1, 3, 5, 11, 25]:
+    mayoria = sum(comb(B, k) * p ** k * (1 - p) ** (B - k) for k in range(B // 2 + 1, B + 1))
+    print(f"{B:2d} clasificadores: P(acierta la mayoría) = {mayoria:.3f}")
+import numpy as np
+rng = np.random.default_rng(3)
+muestra = rng.integers(1, 9, 8)          # bootstrap de las filas 1..8
+print("Muestra bootstrap:", sorted(muestra.tolist()), " fuera de la bolsa (OOB):",
+      sorted(set(range(1, 9)) - set(muestra.tolist())))
+\end{codigo}
+\begin{salida}
+ 1 clasificadores: P(acierta la mayoría) = 0.700
+ 3 clasificadores: P(acierta la mayoría) = 0.784
+ 5 clasificadores: P(acierta la mayoría) = 0.837
+11 clasificadores: P(acierta la mayoría) = 0.922
+25 clasificadores: P(acierta la mayoría) = 0.983
+Muestra bootstrap: [1, 2, 2, 2, 5, 7, 7, 7]  fuera de la bolsa (OOB): [3, 4, 6, 8]
+\end{salida}

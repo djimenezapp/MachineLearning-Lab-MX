@@ -1,0 +1,16 @@
+\begin{codigo}
+# Distancia de Gower entre dos registros con variables mixtas
+# edad (rango 18-60), ingreso (rango 5-50 mil), sexo, fuma
+a = {"edad": 25, "ingreso": 12, "sexo": "M", "fuma": "no"}
+b = {"edad": 46, "ingreso": 30, "sexo": "M", "fuma": "sí"}
+rangos = {"edad": 60 - 18, "ingreso": 50 - 5}
+partes = {}
+for v in ["edad", "ingreso"]:
+    partes[v] = abs(a[v] - b[v]) / rangos[v]
+for v in ["sexo", "fuma"]:
+    partes[v] = 0.0 if a[v] == b[v] else 1.0
+print({k: round(v, 3) for k, v in partes.items()}, " Gower =", round(np.mean(list(partes.values())), 3))
+\end{codigo}
+\begin{salida}
+{'edad': 0.5, 'ingreso': 0.4, 'sexo': 0.0, 'fuma': 1.0}  Gower = 0.475
+\end{salida}

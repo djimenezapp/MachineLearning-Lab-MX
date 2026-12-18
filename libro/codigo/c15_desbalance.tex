@@ -1,0 +1,20 @@
+\begin{codigo}
+from sklearn.datasets import make_classification
+from sklearn.metrics import balanced_accuracy_score, f1_score, average_precision_score
+Xd, yd = make_classification(n_samples=4000, weights=[0.97], flip_y=0, class_sep=0.8,
+                             random_state=0)
+Xa, Xb, ya, yb = train_test_split(Xd, yd, test_size=0.3, stratify=yd, random_state=0)
+for nombre, m in [("sin pesos", LogisticRegression(max_iter=1000)),
+                  ("class_weight='balanced'", LogisticRegression(max_iter=1000,
+                                                              class_weight="balanced"))]:
+    m.fit(Xa, ya); pr = m.predict(Xb)
+    print(f"{nombre:24s} exactitud={m.score(Xb, yb):.3f}  "
+          f"exactitud balanceada={balanced_accuracy_score(yb, pr):.3f}  "
+          f"F1={f1_score(yb, pr):.3f}  AP={average_precision_score(yb, m.decision_function(Xb)):.3f}")
+print("Proporción de la clase minoritaria:", round(yb.mean(), 3))
+\end{codigo}
+\begin{salida}
+sin pesos                exactitud=0.970  exactitud balanceada=0.513  F1=0.053  AP=0.190
+class_weight='balanced'  exactitud=0.822  exactitud balanceada=0.773  F1=0.195  AP=0.194
+Proporción de la clase minoritaria: 0.03
+\end{salida}

@@ -1,0 +1,16 @@
+\begin{codigo}
+import numpy as np
+escalon = lambda z: (z > 0).astype(int)
+W1 = np.array([[1, 1], [1, 1]]); b1 = np.array([-0.5, -1.5])    # h1 = OR, h2 = AND
+W2 = np.array([1, -1]); b2 = -0.5                                 # y = h1 AND NOT h2
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+for x in X:
+    z1 = W1 @ x + b1; h = escalon(z1); z2 = W2 @ h + b2
+    print(f"x={x}  z1={z1}  h={h}  z2={z2:4.1f}  salida={int(z2 > 0)}")
+\end{codigo}
+\begin{salida}
+x=[0 0]  z1=[-0.5 -1.5]  h=[0 0]  z2=-0.5  salida=0
+x=[0 1]  z1=[ 0.5 -0.5]  h=[1 0]  z2= 0.5  salida=1
+x=[1 0]  z1=[ 0.5 -0.5]  h=[1 0]  z2= 0.5  salida=1
+x=[1 1]  z1=[1.5 0.5]  h=[1 1]  z2=-0.5  salida=0
+\end{salida}

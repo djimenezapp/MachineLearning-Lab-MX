@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Con centros 0 y 10 y $m=2$, calcule las pertenencias de $x=3$.
+\item Repita con $m=3$. ¿La partición es más o menos difusa?
+\item Los puntos $1,3,6$ tienen pertenencias $0.9,0.5,0.2$ al grupo 1. Calcule el nuevo centro con $m=2$.
+\item Un punto está a distancias 1, 2 y 4 de tres centros. Calcule sus pertenencias con $m=2$.
+\item Calcule el coeficiente de partición $\frac1n\sum u_{ij}^2$ para pertenencias $(0.9,0.1)$, $(0.6,0.4)$ y $(0.5,0.5)$.
+\item Mezcla de dos normales con $\sigma=1$, medias 1 y 5 y pesos 0.3 y 0.7. Calcule $P(\text{componente }1\mid x=3)$.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 1 a 4 con la función \texttt{fuzzy\_cmeans} del capítulo.
+\item Calcule el coeficiente de partición para $c=2,\dots,6$ en los datos simulados y elija $c$.
+\item Compare los centros de FCM y de K-Means en los mismos datos.
+\item Ajuste \texttt{GaussianMixture} a los datos y compare las probabilidades posteriores con las pertenencias de FCM.
+\item Aplique FCM a Iris estandarizado y cuente los puntos con pertenencia máxima menor que 0.6.
+\item Instale \texttt{scikit-fuzzy} y compare con \texttt{skfuzzy.cmeans}.
+\end{enumerate}

@@ -1,0 +1,8 @@
+\begin{codigo}
+pca_sin = PCA().fit(X)
+print("Sin estandarizar, PC1 explica:", round(pca_sin.explained_variance_ratio_[0], 3),
+      "(dominada por 'proline', varianza", round(X[:, 12].var(), 0), ")")
+\end{codigo}
+\begin{salida}
+Sin estandarizar, PC1 explica: 0.998 (dominada por 'proline', varianza 98610.0 )
+\end{salida}

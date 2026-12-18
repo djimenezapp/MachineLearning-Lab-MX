@@ -1,0 +1,60 @@
+\chapter{Redes neuronales convolucionales}
+\begin{objetivos}
+\item Calcular una convolución bidimensional y el tamaño de su salida.
+\item Explicar la conectividad local, los pesos compartidos y el submuestreo (\emph{pooling}).
+\item Entrenar una CNN pequeña con NumPy y conocer su versión en PyTorch.
+\end{objetivos}
+
+\section{Por qué no basta un MLP para imágenes}
+Una imagen a color de $224\times224$ tiene más de 150\,000 valores; conectarla a 1000 neuronas exigiría 150 millones de pesos en una sola capa, y el modelo no sabría que píxeles vecinos están relacionados. Las redes convolucionales (CNN)~\cite{lecun} incorporan dos supuestos: los patrones relevantes son \emph{locales} y pueden aparecer \emph{en cualquier posición}.
+
+\section{La operación de convolución}
+Un filtro $\vec K$ de $k_h\times k_w$ se desliza sobre la entrada y, en cada posición, calcula
+\[ S(i,j)=\sum_{u=0}^{k_h-1}\sum_{v=0}^{k_w-1}X(i+u,\,j+v)\,K(u,v)+b . \]
+(Las bibliotecas de aprendizaje profundo implementan esta correlación cruzada y la llaman convolución.) Con entrada $H\times W$, relleno $P$ y paso $S$, la salida mide $\big\lfloor\frac{H+2P-k_h}{S}\big\rfloor+1$ por lado. El mismo filtro se usa en todas las posiciones: \emph{pesos compartidos}.
+
+\cod{24_convolucion}{Un detector de bordes verticales sobre un dígito ``0''.}
+\figura{f24_conv}{Entrada, filtro y mapa de activación. Los valores negativos y positivos marcan los bordes izquierdo y derecho del trazo.}
+
+\section{Ejemplo básico: convolución, ReLU y pooling a mano}
+Una imagen de $5\times5$ con una franja vertical clara en las columnas 3 y 4, y un filtro de $2\times2$ que responde cuando a la izquierda hay oscuro y a la derecha claro:
+\[ X=\begin{pmatrix}0&0&1&1&0\\0&0&1&1&0\\0&0&1&1&0\\0&0&1&1&0\\0&0&1&1&0\end{pmatrix},\qquad K=\begin{pmatrix}-1&1\\-1&1\end{pmatrix}. \]
+\paragraph{Paso 1. Convolución.} La salida mide $5-2+1=4$ por lado. En la posición de la columna 2 la ventana es $\begin{psmallmatrix}0&1\\0&1\end{psmallmatrix}$ y el resultado es $0\cdot(-1)+1\cdot1+0\cdot(-1)+1\cdot1=2$ (borde izquierdo de la franja). En la columna 4 da $-2$ (borde derecho) y en las demás, 0. Cada fila del mapa es $(0,2,0,-2)$.
+\paragraph{Paso 2. ReLU.} Los negativos se vuelven cero: cada fila queda $(0,2,0,0)$.
+\paragraph{Paso 3. Max-pooling $2\times2$.} Se toma el máximo de cada bloque: $\begin{psmallmatrix}2&0\\2&0\end{psmallmatrix}$. El resultado indica que hay un borde izquierdo en la mitad izquierda de la imagen, con la cuarta parte de los valores.
+
+\cod{24_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: ¿la CNN es realmente mejor?}
+Más adelante en este capítulo, la CNN obtiene 0.971 y la regresión logística 0.962 en las mismas 450 imágenes. Los intervalos de Wilson de ambas exactitudes se traslapan ampliamente.
+\cod{24_estadistica}{Intervalos de confianza para las dos exactitudes.}
+Con 450 casos, una diferencia de 0.9 puntos equivale a unas cuatro imágenes. Para afirmar que un modelo es mejor habría que aplicar la prueba de McNemar sobre los desacuerdos (capítulo~15) o repetir el experimento con varias particiones.
+
+\section{Arquitectura típica}
+Una CNN alterna capas de convolución con varios filtros (cada uno produce un mapa de activación), activaciones ReLU y capas de \emph{max-pooling}, que toman el máximo de bloques de $2\times2$ y reducen el tamaño a la mitad, lo que da cierta tolerancia a pequeños desplazamientos. Al final, los mapas se aplanan y pasan a capas densas con salida softmax. Las primeras capas aprenden bordes y texturas; las profundas, partes y objetos.
+
+\section{Una CNN mínima en NumPy}
+La siguiente red sigue el esquema: convolución con 16 filtros de $3\times3$ ($8\times8\to6\times6$), ReLU, max-pooling ($6\times6\to3\times3$) y una capa densa de $16\cdot9=144$ entradas a 10 clases. El gradiente del max-pooling solo fluye hacia la posición que tuvo el máximo.
+
+\cod{24_cnn}{Entrenamiento con descenso de gradiente estocástico.}
+\cod{24_comparacion}{Referencia lineal.}
+
+\begin{interpretacion}La CNN obtiene 0.971 en prueba con 1610 parámetros, frente a 0.962 de la regresión logística. En imágenes de $8\times8$ la ventaja es modesta porque casi no hay estructura espacial que aprovechar; en imágenes reales (MNIST de $28\times28$, fotografías) la diferencia es amplia. Durante el entrenamiento solo se monitoreó la exactitud de entrenamiento, y la de prueba se calculó una vez al final.\end{interpretacion}
+
+\section{La misma red en PyTorch}
+En la práctica no se programa la retropropagación a mano: los marcos como PyTorch~\cite{paszke} la calculan automáticamente (\texttt{backward()}) y permiten usar GPU.
+
+\cod{24_pytorch}{Versión en PyTorch (ejecútela en Google Colab).}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Calcular mal el tamaño de salida y obtener errores de dimensión al aplanar.
+\item Entrenar CNN profundas desde cero con pocos datos; el \emph{transfer learning} con redes preentrenadas suele ser mejor.
+\item Normalizar las imágenes de prueba con estadísticas propias en lugar de las del entrenamiento.
+\end{itemize}
+
+\section{Resumen}
+Las CNN usan filtros locales con pesos compartidos y pooling para aprender representaciones jerárquicas de imágenes con muchos menos parámetros que un MLP.
+
+\input{ejercicios/ej24}
+\material{24\_redes\_convolucionales.ipynb}

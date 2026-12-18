@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Agrupe $2,4,5,9,10$ con enlace MIN e indique la altura de cada fusión.
+\item Repita con enlace MAX.
+\item Calcule la distancia de enlace promedio entre $\{1,2\}$ y $\{5,7\}$.
+\item Dos grupos de tamaños 2 y 3 tienen centroides en 1 y 6. ¿Cuánto aumenta la SSE al fusionarlos (criterio de Ward)? Use $\frac{n_an_b}{n_a+n_b}\lVert\vec c_a-\vec c_b\rVert^2$.
+\item Las fusiones de un dendrograma de 5 puntos ocurren a alturas 1, 2, 4 y 7. ¿Cuántos grupos quedan si se corta a la altura 3? ¿Y a la 5?
+\item Calcule la distancia de Gower entre (edad 30, ciudad CDMX, ingreso 20) y (edad 50, ciudad Puebla, ingreso 10), con rangos de edad 40 y de ingreso 50.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 1 y 2 con \texttt{scipy.cluster.hierarchy.linkage}.
+\item Calcule la correlación cofenética (\texttt{cophenet}) para cada enlace en Iris.
+\item Implemente la distancia de Gower y agrupe una tabla de 20 personas con variables mixtas.
+\item Compare Ward y K-Means en \texttt{wine} estandarizado con ARI y silueta.
+\item Grafique el dendrograma de Iris con enlace promedio y explique el grupo de 3 puntos.
+\item Mida el tiempo del agrupamiento jerárquico para $n=1000$, 5000 y 10\,000.
+\end{enumerate}

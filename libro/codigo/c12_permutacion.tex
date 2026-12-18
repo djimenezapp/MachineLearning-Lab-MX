@@ -1,0 +1,14 @@
+\begin{codigo}
+from sklearn.inspection import permutation_importance
+r = permutation_importance(rf, X_te, y_te, n_repeats=20, random_state=0)
+orden = r.importances_mean.argsort()[::-1][:5]
+for i in orden:
+    print(f"{datos.feature_names[i]:22s} {r.importances_mean[i]:.4f}")
+\end{codigo}
+\begin{salida}
+worst concave points   0.0035
+mean concave points    0.0031
+worst texture          0.0014
+worst symmetry         0.0000
+worst compactness      0.0000
+\end{salida}

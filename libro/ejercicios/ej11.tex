@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule Gini y entropía de un nodo con 3 casos positivos y 7 negativos.
+\item Un nodo (6, 6) se divide en (4, 1) y (2, 5). Calcule la ganancia de información.
+\item Calcule el error de clasificación de un nodo (8, 2) y diga qué clase predice.
+\item Con $x=(1,2,3,4,5,6)$ y $y=(0,0,1,0,1,1)$, compare el Gini ponderado de los umbrales $x\le2.5$, $x\le3.5$ y $x\le4.5$. ¿Cuál elige el árbol?
+\item ¿Cuántas hojas puede tener como máximo un árbol binario de profundidad 3? ¿Y de profundidad $d$?
+\item Un nodo (10, 10) se divide en (6, 4) y (4, 6). Calcule el Gini ponderado y la ganancia de información.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Entrene con \texttt{criterion=\"entropy\"} y compare el árbol con el de Gini.
+\item Ajuste \texttt{DecisionTreeRegressor} a \texttt{diabetes} y compare su $R^2$ con la regresión múltiple.
+\item Entrene diez árboles con particiones distintas y registre la variable de la raíz en cada uno.
+\item Grafique la exactitud de validación contra \texttt{ccp\_alpha} usando \texttt{cost\_complexity\_pruning\_path}.
+\item Implemente la búsqueda del mejor umbral para una variable numérica y verifique el ejercicio 4.
+\item Entrene un árbol en Iris, expórtelo con \texttt{export\_text} y escriba las reglas en lenguaje natural.
+\end{enumerate}

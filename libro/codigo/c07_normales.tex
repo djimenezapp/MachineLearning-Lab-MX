@@ -1,0 +1,20 @@
+\begin{codigo}
+# Ecuaciones normales: (X^T X) beta = X^T y, con columna de unos
+A = np.column_stack([np.ones(len(X_tr)), X_tr.to_numpy()])
+beta = np.linalg.solve(A.T @ A, A.T @ y_tr.to_numpy())
+print("Intercepto:", round(beta[0], 2))
+print(pd.Series(beta[1:], index=X.columns).round(1).to_string())
+\end{codigo}
+\begin{salida}
+Intercepto: 151.67
+age     47.7
+sex   -242.0
+bmi    532.0
+bp     381.6
+s1    -918.5
+s2     508.3
+s3     117.0
+s4     269.5
+s5     695.8
+s6      26.3
+\end{salida}

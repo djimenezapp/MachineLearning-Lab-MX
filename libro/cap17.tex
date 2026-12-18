@@ -1,0 +1,69 @@
+\chapter{Agrupamiento jerárquico}
+\begin{objetivos}
+\item Describir el agrupamiento aglomerativo y su representación como dendrograma.
+\item Distinguir los criterios de enlace MIN, MAX, promedio y Ward.
+\item Obtener una partición cortando el dendrograma.
+\end{objetivos}
+
+\section{Algoritmo aglomerativo}
+\begin{enumerate}
+\item Calcular la matriz de distancias entre todos los puntos; cada punto es un grupo.
+\item Fusionar los dos grupos más cercanos.
+\item Actualizar las distancias del nuevo grupo con los demás.
+\item Repetir hasta que quede un solo grupo.
+\end{enumerate}
+El resultado es una jerarquía completa, que se representa con un \emph{dendrograma}: la altura de cada unión es la distancia a la que se fusionaron los grupos~\cite{tan}. No es necesario fijar $k$ de antemano.
+
+\section{Criterios de enlace}
+La diferencia entre métodos está en cómo se mide la distancia entre dos grupos $A$ y $B$:
+\begin{itemize}
+\item \textbf{MIN} (\emph{single}): $\min_{a\in A,b\in B}d(a,b)$. Detecta formas alargadas, pero produce ``encadenamiento'' y es sensible al ruido.
+\item \textbf{MAX} (\emph{complete}): $\max d(a,b)$. Favorece grupos compactos; puede partir grupos grandes.
+\item \textbf{Promedio} (\emph{average}): media de todas las distancias entre pares.
+\item \textbf{Ward}~\cite{ward}: fusiona el par que menos aumenta la SSE total; es el análogo jerárquico de K-Means.
+\end{itemize}
+
+\section{Ejemplo básico: cinco números}
+Agrupemos los valores $1,2,4,7,11$ con distancia $|a-b|$.
+
+\paragraph{Enlace MIN.} Se unen $\{1,2\}$ (distancia 1). La distancia de $\{1,2\}$ a 4 es $\min(3,2)=2$, menor que la de 4 a 7 (3): se forma $\{1,2,4\}$. Luego 7 se une a ese grupo a distancia $7-4=3$ y, al final, 11 a distancia 4. El grupo crece agregando un punto a la vez: es el \emph{encadenamiento}.
+\paragraph{Enlace MAX.} Se unen $\{1,2\}$. La distancia de $\{1,2\}$ a 4 es $\max(3,2)=3$, igual a la de 4 a 7; se elige la primera y se forma $\{1,2,4\}$. Después $\{7,11\}$ a distancia 4, y por último los dos grupos a distancia $11-1=10$.
+
+\cod{17_basico}{Verificación del ejemplo básico (los índices 6 en adelante son grupos).}
+
+Si cortamos en dos grupos, MIN produce $\{1,2,4,7\}$ y $\{11\}$, mientras que MAX produce $\{1,2,4\}$ y $\{7,11\}$, más equilibrados.
+
+\subsection{Lectura estadística: disimilitud con datos mixtos}
+Todo agrupamiento depende de cómo se mide la disimilitud. Con variables numéricas y categóricas a la vez, la distancia euclidiana no sirve; la distancia de Gower~\cite{gower,bruce} promedia disimilitudes entre 0 y 1: para una variable numérica, $|a-b|/\text{rango}$; para una categórica, 0 si coinciden y 1 si no.
+\cod{17_estadistica}{Distancia de Gower entre dos personas.}
+Para edad, $|25-46|/42=0.5$; para ingreso, $18/45=0.4$; sexo coincide (0) y fuma no (1). El promedio es 0.475. Con la matriz de distancias de Gower se puede aplicar directamente el agrupamiento jerárquico.
+
+\section{Ejemplo con seis puntos}
+\cod{17_pequeno}{Matriz de distancias y orden de fusión.}
+
+En la salida, los índices 1 a 6 son los puntos originales y los índices 7 en adelante son los grupos creados en cada fusión (el 7 es $\{3,6\}$, el 8 el siguiente, etc.). Todos los métodos unen primero 3 y 6 (distancia 0.10). Después difieren: MIN une el punto~2 al grupo $\{3,6\}$, mientras que MAX une 2 y 5. La figura~\ref{fig:f17} compara los dendrogramas.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\linewidth]{figuras/f17_dendro}\caption{Seis puntos y sus dendrogramas con enlace MIN y MAX.}\label{fig:f17}\end{figure}
+
+\section{Aplicación a Iris}
+\cod{17_iris}{Cuatro criterios de enlace con $k=3$.}
+
+\begin{interpretacion}MIN y promedio producen un grupo de 1 o 3 puntos: el encadenamiento une casi todo en un gran grupo. Ward produce los tamaños más equilibrados y el mayor ARI (0.615), aunque su silueta sea la menor. Silueta y ARI miden cosas distintas: la primera, la geometría de la partición; el segundo, la concordancia con una clasificación externa.\end{interpretacion}
+
+\cod{17_corte}{Número de grupos según la altura de corte del dendrograma de Ward.}
+
+\section{Costo computacional}
+El algoritmo requiere la matriz de distancias, de tamaño $O(n^2)$ en memoria, y entre $O(n^2)$ y $O(n^3)$ en tiempo. Para más de algunas decenas de miles de puntos se recurre a muestreo o a métodos como BIRCH.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Elegir el enlace sin considerar la forma esperada de los grupos.
+\item Leer la proximidad horizontal de las hojas del dendrograma como similitud: solo importa la altura de unión.
+\item Olvidar que las fusiones son definitivas: un error temprano no se corrige.
+\end{itemize}
+
+\section{Resumen}
+El agrupamiento jerárquico construye una jerarquía completa de fusiones. El criterio de enlace determina la forma de los grupos y el corte del dendrograma, el número de grupos.
+
+\input{ejercicios/ej17}
+\material{17\_agrupamiento\_jerarquico.ipynb}

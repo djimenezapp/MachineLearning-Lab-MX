@@ -1,0 +1,20 @@
+\begin{codigo}
+from sklearn.linear_model import LinearRegression
+from sklearn.dummy import DummyRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+modelo = LinearRegression().fit(x_tr.reshape(-1, 1), y_tr)
+print(f"sklearn: b0 = {modelo.intercept_:.2f}   b1 = {modelo.coef_[0]:.2f}")
+
+for nombre, est in [("Referencia (media)", DummyRegressor()), ("Regresión", modelo)]:
+    est.fit(x_tr.reshape(-1, 1), y_tr)
+    pred = est.predict(x_te.reshape(-1, 1))
+    print(f"{nombre:20s} MAE={mean_absolute_error(y_te, pred):6.2f} "
+          f"RMSE={mean_squared_error(y_te, pred) ** 0.5:6.2f} "
+          f"R2={r2_score(y_te, pred):6.3f}")
+\end{codigo}
+\begin{salida}
+sklearn: b0 = 152.08   b1 = 975.28
+Referencia (media)   MAE= 65.53 RMSE= 74.88 R2=-0.014
+Regresión            MAE= 49.81 RMSE= 61.45 R2= 0.317
+\end{salida}

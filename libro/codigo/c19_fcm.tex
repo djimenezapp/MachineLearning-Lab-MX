@@ -1,0 +1,16 @@
+\begin{codigo}
+import numpy as np
+def fuzzy_cmeans(X, c, m=2.0, iters=300, tol=1e-6, semilla=0):
+    rng = np.random.default_rng(semilla)
+    U = rng.random((len(X), c)); U /= U.sum(axis=1, keepdims=True)   # pertenencias
+    for it in range(iters):
+        Um = U ** m
+        V = (Um.T @ X) / Um.sum(axis=0)[:, None]                      # centros
+        D = np.linalg.norm(X[:, None, :] - V[None], axis=2) + 1e-12
+        U_nueva = 1 / ((D[:, :, None] / D[:, None, :]) ** (2 / (m - 1))).sum(axis=2)
+        if np.abs(U_nueva - U).max() < tol:
+            U = U_nueva; break
+        U = U_nueva
+    J = np.sum((U ** m) * D ** 2)
+    return U, V, J, it + 1
+\end{codigo}

@@ -1,0 +1,21 @@
+\begin{codigo}
+import numpy as np
+# m², antigüedad (años) -> precio (millones)
+X = np.array([[50, 20], [60, 5], [75, 15], [90, 2], [110, 10]])
+y = np.array([2.2, 3.0, 3.1, 4.3, 4.6])
+A = np.column_stack([np.ones(len(X)), X])          # columna de unos
+print("X^T X =\n", A.T @ A)
+print("X^T y =", (A.T @ y).round(2))
+beta = np.linalg.solve(A.T @ A, A.T @ y)
+print("beta (b0, b_m2, b_antig) =", beta.round(4))
+print("Predicción: 80 m², 8 años ->", round(beta @ [1, 80, 8], 2), "millones")
+\end{codigo}
+\begin{salida}
+X^T X =
+ [[5.0000e+00 3.8500e+02 5.2000e+01]
+ [3.8500e+02 3.1925e+04 3.7050e+03]
+ [5.2000e+01 3.7050e+03 7.5400e+02]]
+X^T y = [  17.2 1415.5  160.1]
+beta (b0, b_m2, b_antig) = [ 1.1684  0.0348 -0.0393]
+Predicción: 80 m², 8 años -> 3.64 millones
+\end{salida}

@@ -1,0 +1,20 @@
+\begin{codigo}
+from scipy import stats
+tabla = pd.crosstab(datos.tareas, datos.aprueba)
+print(tabla)
+chi2, p, gl, esperadas = stats.chi2_contingency(tabla, correction=False)
+print("Frecuencias esperadas si fueran independientes:\n", esperadas.round(2))
+print(f"chi2={chi2:.3f}  gl={gl}  p={p:.4f}")
+print(f"Prueba exacta de Fisher: p={stats.fisher_exact(tabla).pvalue:.4f}")
+\end{codigo}
+\begin{salida}
+aprueba  no  sí
+tareas         
+no        4   0
+sí        1   5
+Frecuencias esperadas si fueran independientes:
+ [[2. 2.]
+ [3. 3.]]
+chi2=6.667  gl=1  p=0.0098
+Prueba exacta de Fisher: p=0.0476
+\end{salida}

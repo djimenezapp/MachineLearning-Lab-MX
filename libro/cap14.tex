@@ -1,0 +1,70 @@
+\chapter{Naive Bayes}
+\begin{objetivos}
+\item Aplicar el teorema de Bayes para actualizar probabilidades.
+\item Entender el supuesto de independencia condicional y sus consecuencias.
+\item Usar las variantes gaussiana y multinomial, incluido el suavizado de Laplace.
+\end{objetivos}
+
+\section{Teorema de Bayes}
+Para una clase $y$ y observaciones $\vec x$,
+\[ P(y\mid\vec x)=\frac{P(\vec x\mid y)\,P(y)}{P(\vec x)} . \]
+$P(y)$ es la probabilidad \emph{a priori}, $P(\vec x\mid y)$ la verosimilitud y $P(y\mid\vec x)$ la probabilidad \emph{a posteriori}.
+
+\paragraph{Ejemplo trabajado.} Una enfermedad tiene prevalencia de 1\,\%. Una prueba detecta al 90\,\% de los enfermos (sensibilidad) y da negativo en el 95\,\% de los sanos (especificidad). ¿Cuál es la probabilidad de estar enfermo si la prueba es positiva?
+
+\cod{14_bayes}{Cálculo con el teorema de Bayes.}
+
+Solo 15.4\,\% de los positivos están enfermos: con prevalencia baja, los falsos positivos de la gran población sana superan a los verdaderos positivos. Este razonamiento es el núcleo del clasificador.
+
+\section{El supuesto ``ingenuo''}
+Estimar $P(\vec x\mid y)$ para muchas variables conjuntas es inviable. Naive Bayes supone que las variables son condicionalmente independientes dada la clase:
+\[ P(\vec x\mid y)=\prod_{j=1}^p P(x_j\mid y)\quad\Longrightarrow\quad \hat y=\argmax_y\ \Big[\log P(y)+\sum_{j=1}^p\log P(x_j\mid y)\Big]. \]
+Se trabaja con logaritmos para evitar productos de números muy pequeños. El supuesto casi nunca se cumple, pero la clasificación suele ser buena porque basta con que la clase correcta obtenga el puntaje más alto~\cite{tan}. Las probabilidades, en cambio, tienden a ser extremas y mal calibradas.
+
+\section{Ejemplo básico: ¿es spam?}
+Ocho correos clasificados según si contienen las palabras ``gratis'' y ``reunión'' (datos inventados): cuatro son spam y cuatro no. Llega un correo que contiene ``gratis'' pero no ``reunión''.
+
+\begin{table}[htbp]\centering\small\caption{Conteos por clase (4 correos en cada una).}
+\begin{tabular}{lcc}\toprule & Spam & No spam\\\midrule Contiene ``gratis'' & 3 & 1\\ Contiene ``reunión'' & 1 & 3\\\bottomrule\end{tabular}\end{table}
+
+\paragraph{Paso 1. Probabilidades con suavizado.} Para variables sí/no, Laplace suma 1 al conteo y 2 al total: $P(\text{gratis}\mid\text{spam})=(3+1)/(4+2)=0.667$ y $P(\text{reunión}\mid\text{spam})=2/6=0.333$. Para no spam: 0.333 y 0.667.
+\paragraph{Paso 2. Puntajes.} Spam: $0.5\times0.667\times(1-0.333)=0.222$. No spam: $0.5\times0.333\times(1-0.667)=0.056$.
+\paragraph{Paso 3. Normalizar.} $P(\text{spam}\mid\text{correo})=0.222/(0.222+0.056)=0.80$.
+
+\cod{14_basico}{Verificación con \texttt{BernoulliNB}.}
+
+\subsection{Lectura estadística: distribuciones en Naive Bayes}
+El modelo de spam usa la distribución de Bernoulli para cada palabra (presente o ausente). El suavizado de Laplace equivale a suponer, antes de ver los datos, un caso adicional de cada tipo: es una probabilidad \emph{a priori}. En Naive Bayes gaussiano, $P(x_j\mid y)$ es la densidad normal
+\[ f(x)=\frac{1}{\sigma\sqrt{2\pi}}\exp\!\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big). \]
+\cod{14_estadistica}{Densidad normal de un vino con 13.5 \% de alcohol en cada clase.}
+Un valor de 13.5 es muy probable en las clases 0 y 2 y poco probable en la 1 (densidades 0.75, 0.05 y 0.61). Una densidad no es una probabilidad (puede ser mayor que 1); lo que importa es la comparación entre clases.
+
+\section{Naive Bayes gaussiano}
+Para variables continuas se supone $x_j\mid y=c\sim\mathcal N(\mu_{jc},\sigma^2_{jc})$, con media y varianza estimadas por clase (figura~\ref{fig:f14}).
+
+\cod{14_gauss}{GaussianNB en \texttt{wine}.}
+\begin{figure}[htbp]\centering\includegraphics[width=0.75\linewidth]{figuras/f14_nb}\caption{Densidades normales de \texttt{alcohol} estimadas para cada clase.}\label{fig:f14}\end{figure}
+
+\begin{interpretacion}Con solo $2\times13\times3$ parámetros, el modelo logra 0.96 en validación cruzada; la exactitud perfecta en prueba (54 vinos) es optimista. La probabilidad a posteriori de 1.0000 para el primer caso ilustra la sobreconfianza del supuesto de independencia.\end{interpretacion}
+
+\section{Naive Bayes multinomial para texto}
+Para conteos de palabras, $P(w\mid c)$ se estima como la frecuencia de $w$ en los documentos de la clase $c$. Si una palabra nunca aparece en una clase, su probabilidad sería cero y anularía todo el producto. El \emph{suavizado de Laplace} lo evita:
+\[ \hat P(w\mid c)=\frac{N_{wc}+\alpha}{N_c+\alpha|V|}, \]
+donde $|V|$ es el tamaño del vocabulario y $\alpha=1$.
+
+\cod{14_texto}{Clasificación de opiniones con un corpus mínimo inventado.}
+
+La segunda frase queda casi indecisa (0.578) porque ``lenta'' y ``cara'' no aparecen en el vocabulario de entrenamiento, que solo contiene ``lento'' y ``caro'', y ``y'' se descarta por tener una letra. Solo ``atención'' se toma en cuenta. Normalizar el texto (lematizar, quitar acentos) es tan importante como el clasificador.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Usar las probabilidades de Naive Bayes como si estuvieran calibradas.
+\item Aplicar GaussianNB a variables claramente no normales o multimodales sin transformarlas.
+\item Olvidar el suavizado en modelos de conteo.
+\end{itemize}
+
+\section{Resumen}
+Naive Bayes combina el teorema de Bayes con independencia condicional. Es rápido, necesita pocos datos y es una referencia fuerte en clasificación de texto.
+
+\input{ejercicios/ej14}
+\material{14\_naive\_bayes.ipynb}

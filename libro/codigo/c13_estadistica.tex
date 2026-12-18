@@ -1,0 +1,25 @@
+\begin{codigo}
+# Comparar dos modelos en los MISMOS pliegues: prueba t pareada y prueba de permutación
+from scipy import stats
+from sklearn.datasets import make_moons
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+Xm, ym = make_moons(n_samples=400, noise=0.25, random_state=42)
+cv = StratifiedKFold(10, shuffle=True, random_state=0)
+a = cross_val_score(make_pipeline(StandardScaler(), SVC(kernel="linear")), Xm, ym, cv=cv)
+r = cross_val_score(make_pipeline(StandardScaler(), SVC(kernel="rbf")), Xm, ym, cv=cv)
+d = r - a
+print("diferencias RBF - lineal por pliegue:", d.round(3))
+t, p = stats.ttest_rel(r, a)
+print(f"media={d.mean():.4f}  t={t:.2f}  p={p:.5f}")
+rng = np.random.default_rng(0)
+perm = [np.mean(d * rng.choice([-1, 1], d.size)) for _ in range(10000)]
+print(f"p de permutación (signos al azar) = {np.mean(np.abs(perm) >= abs(d.mean())):.4f}")
+\end{codigo}
+\begin{salida}
+diferencias RBF - lineal por pliegue: [0.05  0.    0.075 0.125 0.125 0.15  0.05  0.025 0.075 0.075]
+media=0.0750  t=5.03  p=0.00071
+p de permutación (signos al azar) = 0.0037
+\end{salida}

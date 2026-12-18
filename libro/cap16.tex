@@ -1,0 +1,73 @@
+\setcounter{chapter}{15}
+\chapter{K-Means}
+\begin{objetivos}
+\item Plantear K-Means como la minimización de la suma de errores cuadráticos (SSE).
+\item Implementar el algoritmo de Lloyd desde cero.
+\item Elegir $k$ con el método del codo y el coeficiente de silueta.
+\item Reconocer las limitaciones de K-Means.
+\end{objetivos}
+
+\section{Agrupamiento por prototipos}
+El análisis de clústeres busca grupos de objetos similares entre sí y diferentes de los de otros grupos~\cite{tan}. K-Means representa cada grupo por un centroide $\vec c_j$ y busca la partición que minimiza
+\[ \mathrm{SSE}=\sum_{j=1}^k\sum_{\vec x\in C_j}\lVert\vec x-\vec c_j\rVert^2 . \]
+
+\section{Algoritmo de Lloyd}
+\begin{enumerate}
+\item Elegir $k$ centroides iniciales.
+\item \textbf{Asignación:} asignar cada punto al centroide más cercano.
+\item \textbf{Actualización:} recalcular cada centroide como la media de sus puntos.
+\item Repetir 2 y 3 hasta que los centroides no cambien.
+\end{enumerate}
+Cada paso reduce o mantiene la SSE, por lo que el algoritmo converge, pero a un mínimo \emph{local} que depende de la inicialización. La inicialización \texttt{k-means++}~\cite{arthur} elige centroides alejados entre sí, y \texttt{n\_init} repite el algoritmo varias veces y conserva la mejor solución.
+
+\cod{16_desde_cero}{K-Means con NumPy en datos simulados con tres grupos.}
+
+\section{Ejemplo básico: dos iteraciones a mano}
+Seis puntos: $P_1(1,1)$, $P_2(1.5,2)$, $P_3(3,4)$, $P_4(5,7)$, $P_5(3.5,5)$, $P_6(4.5,5)$, con $k=2$ y centroides iniciales $\vec c_1=P_1$ y $\vec c_2=P_4$.
+
+\begin{table}[htbp]\centering\small\caption{Iteración 1: distancias al cuadrado a cada centroide.}
+\begin{tabular}{lrrc}\toprule Punto & a $\vec c_1=(1,1)$ & a $\vec c_2=(5,7)$ & Grupo\\\midrule
+$P_1$&0&52&1\\$P_2$&1.25&37.25&1\\$P_3$&13&13&1 (empate)\\$P_4$&52&0&2\\$P_5$&22.25&6.25&2\\$P_6$&28.25&4.25&2\\\bottomrule\end{tabular}\end{table}
+
+\paragraph{Paso 1. Asignación.} Cada punto va al centroide más cercano. $P_3$ está a la misma distancia de ambos; la regla habitual asigna el empate al primer centroide. La SSE es la suma de las distancias elegidas: 24.75.
+\paragraph{Paso 2. Actualización.} $\vec c_1=\big(\frac{1+1.5+3}{3},\frac{1+2+4}{3}\big)=(1.83,2.33)$ y $\vec c_2=(4.33,5.67)$.
+\paragraph{Paso 3. Segunda iteración.} Con los nuevos centroides las asignaciones no cambian, la SSE baja a 10.67 y el algoritmo termina.
+
+\cod{16_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: K-Means y el análisis de varianza}
+K-Means divide la variación total como lo hace un ANOVA: la suma de cuadrados total (SCT) es la suma de cuadrados \emph{dentro} de los grupos (la SSE) más la suma de cuadrados \emph{entre} grupos, que mide cuánto se separan los centroides de la media general. Minimizar la SSE equivale a maximizar la variación entre grupos. El cociente de sus varianzas medias es el estadístico $F$ del ANOVA, que en agrupamiento se conoce como índice de Calinski-Harabasz~\cite{calinski}:
+\[ F=\frac{\mathrm{SC}_{\text{entre}}/(k-1)}{\mathrm{SC}_{\text{dentro}}/(n-k)}. \]
+\cod{16_estadistica}{Descomposición de la variación en el ejemplo básico.}
+Los dos grupos explican el 71\,\% de la variación total. A diferencia del ANOVA, aquí no se puede calcular un valor $p$ válido: los grupos se construyeron para maximizar $F$, así que su significancia está garantizada de antemano.
+
+\section{Elección de $k$}
+La SSE siempre disminuye al aumentar $k$; el \emph{codo} es el punto a partir del cual la reducción deja de ser importante. El coeficiente de silueta~\cite{rousseeuw} compara, para cada punto, la distancia media a su propio grupo, $a(i)$, con la distancia media al grupo vecino más cercano, $b(i)$:
+\[ s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}\in[-1,1]. \]
+Valores cercanos a 1 indican grupos compactos y separados.
+
+\cod{16_codo}{SSE y silueta para $k=2,\dots,6$.}
+\figura{f16_kmeans}{Izquierda: grupos y centroides con $k=3$. Derecha: SSE (codo) y silueta.}
+
+\section{Escala y validación externa}
+Cuando existen etiquetas conocidas, el índice de Rand ajustado (ARI)~\cite{hubert} mide la concordancia entre la partición y esas etiquetas (1 es concordancia perfecta, 0 lo esperado al azar).
+
+\cod{16_iris}{K-Means en Iris con y sin estandarizar.}
+
+\begin{interpretacion}En Iris, estandarizar \emph{empeora} el ARI (0.730 a 0.620). La longitud del pétalo, que separa mejor las especies, es la variable con mayor varianza (3.12, frente a valores entre 0.19 y 0.69 en las otras tres); al estandarizar pierde ese peso y las medidas del sépalo, menos informativas, cuentan lo mismo. Escalar es una decisión sobre qué variables deben contar, no un paso automático.\end{interpretacion}
+
+\section{Limitaciones}
+K-Means supone grupos aproximadamente esféricos y de tamaño similar, es sensible a valores atípicos (la media se desplaza) y obliga a fijar $k$. Para formas arbitrarias o ruido conviene DBSCAN (capítulo~18); para pertenencias graduales, Fuzzy C-Means (capítulo~19).
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ejecutar K-Means una sola vez con inicialización aleatoria.
+\item Usar variables categóricas codificadas como números.
+\item Presentar los grupos como tipos ``naturales'' sin validación externa ni conocimiento del dominio.
+\end{itemize}
+
+\section{Resumen}
+K-Means minimiza la SSE alternando asignación y actualización. Su resultado depende de la inicialización, la escala y $k$, que se elige con criterios como el codo y la silueta.
+
+\input{ejercicios/ej16}
+\material{16\_kmeans.ipynb}

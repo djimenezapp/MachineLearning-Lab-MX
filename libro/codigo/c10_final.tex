@@ -1,0 +1,8 @@
+\begin{codigo}
+final = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=15))
+final.fit(X_tr, y_tr)
+print("Exactitud en prueba (k=15):", round(final.score(X_te, y_te), 3))
+\end{codigo}
+\begin{salida}
+Exactitud en prueba (k=15): 0.981
+\end{salida}

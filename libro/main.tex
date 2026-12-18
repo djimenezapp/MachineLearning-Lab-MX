@@ -1,0 +1,37 @@
+\documentclass[11pt,twoside,openright]{book}
+\input{preambulo}
+\begin{document}
+\frontmatter
+% ---------------- Portada
+\begin{titlepage}
+\newgeometry{left=0.85in,right=0.85in,top=0.8in,bottom=0.8in}
+{\small\color{acero}\textsc{Ciencia de datos} \quad/\quad \textsc{Inteligencia artificial}}\par\vspace{18pt}
+{\color{azul}\rule{\linewidth}{1pt}}\par\vspace{36pt}
+{\fontsize{34}{40}\selectfont\bfseries\color{azul}Machine Learning}\par\vspace{8pt}
+{\fontsize{28}{34}\selectfont\bfseries con Python}\par\vspace{16pt}
+{\large Fundamentos matemáticos, algoritmos y aplicaciones prácticas}\par\vspace{36pt}
+\begin{center}\includegraphics[width=0.85\linewidth]{figuras/portada}\end{center}
+\vfill
+{\large\bfseries Daniel Jiménez Alcantar}\par\vspace{6pt}
+{\small\color{acero}Proyecto editorial \textbullet{} Versión 0.5 \textbullet{} Diciembre de 2026}
+\restoregeometry
+\end{titlepage}
+\cleardoublepage
+\input{prefacio}
+\tableofcontents
+\input{indice_editorial}
+\mainmatter
+\part{Fundamentos}
+\input{cap01}
+\part{Aprendizaje supervisado}
+\input{cap06}\input{cap07}\input{cap08}\input{cap09}\input{cap10}
+\input{cap11}\input{cap12}\input{cap13}\input{cap14}\input{cap15}
+\part{Aprendizaje no supervisado}
+\input{cap16}\input{cap17}\input{cap18}\input{cap19}\input{cap20}
+\part{Redes neuronales y aprendizaje profundo}
+\input{cap21}\input{cap22}\input{cap23}\input{cap24}
+\appendix
+\input{respuestas}
+\backmatter
+\input{referencias}
+\end{document}

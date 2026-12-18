@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Cinco clasificadores independientes aciertan cada uno con $p=0.6$. ¿Con qué probabilidad acierta la mayoría?
+\item En una muestra bootstrap de $n=10$, ¿cuál es la probabilidad de que una observación concreta quede fuera? Compare con $e^{-1}$.
+\item Árboles con $\sigma^2=1$ y correlación $\rho=0.3$: calcule la varianza del promedio con $B=10$ y cuando $B\to\infty$.
+\item En AdaBoost, un clasificador tiene error ponderado $\varepsilon=0.2$. Calcule su peso $\alpha=\tfrac12\ln\frac{1-\varepsilon}{\varepsilon}$.
+\item Gradient boosting con $y=(3,5,8)$: el modelo inicial es la media. Calcule los residuos y el nuevo modelo si el primer árbol los ajusta exactamente y $\nu=0.1$.
+\item Siete árboles votan A, B, A, A, B, A, B. ¿Qué predice el bosque y con qué proporción de votos?
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Varíe \texttt{max\_features} (1, 5, $\sqrt p$, $p$) en Random Forest y explique el resultado con la fórmula de la varianza.
+\item Ajuste \texttt{learning\_rate} y \texttt{n\_estimators} de gradient boosting con búsqueda en malla.
+\item Instale \texttt{xgboost} en Colab y compárelo con \texttt{GradientBoostingClassifier}.
+\item Compruebe empíricamente que una muestra bootstrap contiene cerca del 63.2\,\% de observaciones distintas.
+\item Compare el error OOB con la validación cruzada para 50, 200 y 500 árboles.
+\item Calcule un intervalo bootstrap (1000 remuestras) para la exactitud de prueba del Random Forest.
+\end{enumerate}

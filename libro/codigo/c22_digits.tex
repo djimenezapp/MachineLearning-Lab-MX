@@ -1,0 +1,22 @@
+\begin{codigo}
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.linear_model import LogisticRegression
+Xd, yd = load_digits(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(Xd, yd, test_size=0.25, stratify=yd, random_state=42)
+modelos = {
+    "Logística": LogisticRegression(max_iter=3000),
+    "MLP (64)": MLPClassifier((64,), max_iter=500, early_stopping=True, random_state=0),
+    "MLP (128, 64)": MLPClassifier((128, 64), max_iter=500, early_stopping=True, random_state=0),
+}
+for nombre, m in modelos.items():
+    p = make_pipeline(StandardScaler(), m).fit(X_tr, y_tr)
+    print(f"{nombre:14s} exactitud prueba = {p.score(X_te, y_te):.3f}")
+\end{codigo}
+\begin{salida}
+Logística      exactitud prueba = 0.978
+MLP (64)       exactitud prueba = 0.953
+MLP (128, 64)  exactitud prueba = 0.964
+\end{salida}

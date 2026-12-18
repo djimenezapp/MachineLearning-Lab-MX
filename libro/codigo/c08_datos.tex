@@ -1,0 +1,8 @@
+\begin{codigo}
+import numpy as np
+from sklearn.model_selection import train_test_split
+rng = np.random.default_rng(0)
+x = np.sort(rng.uniform(0, 1, 40))
+y = np.sin(2 * np.pi * x) + rng.normal(0, 0.25, x.size)   # datos simulados
+x_tr, x_te, y_tr, y_te = train_test_split(x, y, test_size=0.5, random_state=1)
+\end{codigo}

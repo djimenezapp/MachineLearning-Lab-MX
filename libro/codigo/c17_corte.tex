@@ -1,0 +1,10 @@
+\begin{codigo}
+Z = linkage(Xs, method="ward")
+for h in [5, 10, 20]:
+    print(f"corte a altura {h:2d}: {len(np.unique(fcluster(Z, h, criterion='distance')))} grupos")
+\end{codigo}
+\begin{salida}
+corte a altura  5: 5 grupos
+corte a altura 10: 3 grupos
+corte a altura 20: 2 grupos
+\end{salida}

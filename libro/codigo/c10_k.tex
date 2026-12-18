@@ -1,0 +1,14 @@
+\begin{codigo}
+for k in [1, 3, 5, 9, 15, 25, 41]:
+    m = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    print(f"k={k:2d}  exactitud CV = {cross_val_score(m, X_tr, y_tr, cv=5).mean():.3f}")
+\end{codigo}
+\begin{salida}
+k= 1  exactitud CV = 0.951
+k= 3  exactitud CV = 0.951
+k= 5  exactitud CV = 0.959
+k= 9  exactitud CV = 0.943
+k=15  exactitud CV = 0.967
+k=25  exactitud CV = 0.959
+k=41  exactitud CV = 0.960
+\end{salida}

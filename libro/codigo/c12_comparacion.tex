@@ -1,0 +1,23 @@
+\begin{codigo}
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import (BaggingClassifier, RandomForestClassifier,
+                              AdaBoostClassifier, GradientBoostingClassifier)
+modelos = {
+    "Árbol": DecisionTreeClassifier(random_state=0),
+    "Bagging (100 árboles)": BaggingClassifier(DecisionTreeClassifier(),
+                                               n_estimators=100, random_state=0),
+    "Random Forest": RandomForestClassifier(n_estimators=300, random_state=0),
+    "AdaBoost": AdaBoostClassifier(n_estimators=200, random_state=0),
+    "Gradient Boosting": GradientBoostingClassifier(random_state=0),
+}
+for nombre, m in modelos.items():
+    s = cross_val_score(m, X_tr, y_tr, cv=cv)
+    print(f"{nombre:22s} exactitud CV = {s.mean():.3f} ± {s.std():.3f}")
+\end{codigo}
+\begin{salida}
+Árbol                  exactitud CV = 0.913 ± 0.012
+Bagging (100 árboles)  exactitud CV = 0.944 ± 0.020
+Random Forest          exactitud CV = 0.951 ± 0.015
+AdaBoost               exactitud CV = 0.974 ± 0.011
+Gradient Boosting      exactitud CV = 0.948 ± 0.020
+\end{salida}

@@ -1,0 +1,22 @@
+\begin{codigo}
+import numpy as np
+X = np.array([[2, 3], [3, 4], [4, 6], [5, 6], [6, 8]], dtype=float)  # horas de estudio, calificación
+Z = X - X.mean(0)
+S = Z.T @ Z / (len(X) - 1)
+print("Medias:", X.mean(0), "\nCovarianza:\n", S)
+tr, det = np.trace(S), np.linalg.det(S)
+l1 = tr / 2 + np.sqrt(tr ** 2 / 4 - det); l2 = tr / 2 - np.sqrt(tr ** 2 / 4 - det)
+print(f"traza={tr:.2f}  det={det:.3f}  lambda1={l1:.4f}  lambda2={l2:.4f}")
+print(f"varianza explicada por PC1 = {l1 / tr:.3f}")
+val, vec = np.linalg.eigh(S)
+print("vector propio de PC1:", vec[:, -1].round(4), " puntuaciones PC1:", (Z @ vec[:, -1]).round(3))
+\end{codigo}
+\begin{salida}
+Medias: [4.  5.4] 
+Covarianza:
+ [[2.5 3. ]
+ [3.  3.8]]
+traza=6.30  det=0.500  lambda1=6.2196  lambda2=0.0804
+varianza explicada por PC1 = 0.987
+vector propio de PC1: [0.6278 0.7784]  puntuaciones PC1: [-3.124 -1.718  0.467  1.095  3.279]
+\end{salida}

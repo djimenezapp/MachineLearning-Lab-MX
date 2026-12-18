@@ -1,0 +1,19 @@
+\begin{codigo}
+import numpy as np
+P = np.array([[1, 1], [1.5, 2], [3, 4], [5, 7], [3.5, 5], [4.5, 5]])
+C = np.array([[1, 1], [5, 7]], dtype=float)          # centroides iniciales: puntos 1 y 4
+for it in range(1, 4):
+    d2 = ((P[:, None] - C[None]) ** 2).sum(2)
+    g = d2.argmin(1)
+    print(f"iteración {it}: grupos {(g + 1).tolist()}  SSE={d2[np.arange(6), g].sum():.2f}")
+    nuevo = np.array([P[g == j].mean(0) for j in range(2)])
+    print("   nuevos centroides:", nuevo.round(3).tolist())
+    if np.allclose(nuevo, C): break
+    C = nuevo
+\end{codigo}
+\begin{salida}
+iteración 1: grupos [1, 1, 1, 2, 2, 2]  SSE=24.75
+   nuevos centroides: [[1.833, 2.333], [4.333, 5.667]]
+iteración 2: grupos [1, 1, 1, 2, 2, 2]  SSE=10.67
+   nuevos centroides: [[1.833, 2.333], [4.333, 5.667]]
+\end{salida}

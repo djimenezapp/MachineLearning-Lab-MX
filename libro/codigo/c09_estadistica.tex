@@ -1,0 +1,15 @@
+\begin{codigo}
+import statsmodels.api as sm
+logit = sm.Logit(aprobo, sm.add_constant(horas.astype(float))).fit(disp=0)
+w_, ee = logit.params[1], logit.bse[1]
+print(f"w={w_:.3f}  EE={ee:.3f}  z={w_ / ee:.2f}  p={logit.pvalues[1]:.3f}")
+print(f"Razón de momios por hora: {np.exp(w_):.2f}  IC95: [{np.exp(w_ - 1.96 * ee):.2f}, "
+      f"{np.exp(w_ + 1.96 * ee):.2f}]")
+print(f"Devianza del modelo={-2 * logit.llf:.3f}  del modelo nulo={-2 * logit.llnull:.3f}  "
+      f"prueba de razón de verosimilitud p={logit.llr_pvalue:.4f}")
+\end{codigo}
+\begin{salida}
+w=1.282  EE=0.860  z=1.49  p=0.136
+Razón de momios por hora: 3.60  IC95: [0.67, 19.47]
+Devianza del modelo=5.006  del modelo nulo=11.090  prueba de razón de verosimilitud p=0.0136
+\end{salida}

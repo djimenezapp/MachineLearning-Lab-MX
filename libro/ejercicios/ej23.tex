@@ -1,0 +1,19 @@
+\section{Ejercicios}
+\subsection*{A mano}
+\begin{enumerate}
+\item Calcule $\sigma'(0)$, $\tanh'(0)$ y $\mathrm{ReLU}'(-1)$.
+\item Una neurona sigmoide con $w=0$, $b=0$ recibe $x=1$ con $y=0$. Calcule el gradiente de la entropía cruzada y actualice con $\eta=1$.
+\item Si cada capa multiplica el gradiente por la derivada máxima de la sigmoide, ¿cuánto queda después de 10 capas?
+\item Red $x\to h=\tanh(w_1x)\to\hat y=w_2h$ con pérdida $(\hat y-y)^2/2$, $x=1$, $y=1$, $w_1=0.5$, $w_2=1$. Calcule $\partial\mathcal L/\partial w_2$ y $\partial\mathcal L/\partial w_1$.
+\item Aproxime la derivada de $f(w)=w^2$ en $w=3$ con diferencia central y $\epsilon=0.01$.
+\item Calcule la desviación estándar de inicialización He para una capa con 100 entradas.
+\end{enumerate}
+\subsection*{Con código}
+\begin{enumerate}[resume]
+\item Verifique los ejercicios 2 y 4 con NumPy.
+\item Sustituya ReLU por tanh en la red del capítulo y modifique la derivada correspondiente.
+\item Agregue una segunda capa oculta y derive e implemente sus ecuaciones.
+\item Implemente descenso de gradiente con minilotes de 32 ejemplos y compare las curvas de pérdida.
+\item Separe 25\,\% de los datos para prueba y reporte la exactitud de generalización.
+\item Implemente Leaky ReLU y repita el ejemplo básico con $\eta=0.5$. ¿Sigue muriendo la neurona?
+\end{enumerate}

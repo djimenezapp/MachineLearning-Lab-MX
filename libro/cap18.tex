@@ -1,0 +1,61 @@
+\chapter{DBSCAN}
+\begin{objetivos}
+\item Definir densidad mediante los parámetros \emph{Eps} y \emph{MinPts}.
+\item Clasificar puntos como núcleo, frontera o ruido.
+\item Elegir \emph{Eps} con la gráfica de $k$-distancias.
+\end{objetivos}
+
+\section{Agrupamiento por densidad}
+DBSCAN~\cite{ester} define un grupo como una región densa separada de otras por regiones de baja densidad. La vecindad de un punto $p$ es $N_{\mathrm{Eps}}(p)=\{q: d(p,q)\le\mathrm{Eps}\}$. Con ella, cada punto es~\cite{tan}:
+\begin{itemize}
+\item \textbf{Núcleo}, si su vecindad contiene al menos MinPts puntos (incluido él mismo).
+\item \textbf{Frontera}, si no es núcleo pero está en la vecindad de un punto núcleo.
+\item \textbf{Ruido}, en cualquier otro caso.
+\end{itemize}
+Dos núcleos a distancia menor que Eps pertenecen al mismo grupo; los puntos frontera se asignan al grupo de un núcleo vecino. El número de grupos no se fija: resulta de la densidad.
+
+\section{Ejemplo básico: puntos sobre una recta}
+Diez valores, con Eps $=1$ y MinPts $=3$: $1.0,\ 1.5,\ 2.0,\ 2.2,\ 3.1,\ 6.0,\ 8.0,\ 8.3,\ 8.5,\ 8.9$.
+
+\paragraph{Paso 1. Contar vecinos.} Para cada punto se cuentan los valores a distancia $\le1$, incluido él mismo. Por ejemplo, 2.2 tiene a 1.5, 2.0, 3.1 y a sí mismo: 4 vecinos. El punto 3.1 solo tiene a 2.2 y a sí mismo: 2.
+\paragraph{Paso 2. Clasificar.} Son núcleo los que tienen al menos 3 vecinos: $1.0,1.5,2.0,2.2$ y $8.0,8.3,8.5,8.9$. El 3.1 no es núcleo, pero está a 0.9 del núcleo 2.2: es \emph{frontera}. El 6.0 no tiene vecinos: es \emph{ruido}.
+\paragraph{Paso 3. Formar grupos.} Los núcleos conectados forman dos grupos, $\{1.0,\dots,2.2,3.1\}$ y $\{8.0,\dots,8.9\}$. Nadie tuvo que indicar que eran dos.
+
+\cod{18_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: atípicos con el rango intercuartílico}
+La regla del diagrama de caja marca como atípicos los valores fuera de $[Q_1-1.5\,\mathrm{RIQ},\ Q_3+1.5\,\mathrm{RIQ}]$, con $\mathrm{RIQ}=Q_3-Q_1$~\cite{bruce}.
+\cod{18_estadistica}{Regla del RIQ en los diez puntos.}
+La regla no detecta ningún atípico: el 6.0 queda dentro de los límites porque la distribución tiene dos grupos y el RIQ es enorme. DBSCAN sí lo identifica, porque juzga cada punto por la densidad \emph{local}. Las reglas univariadas suponen un solo grupo; con datos multimodales pueden fallar.
+
+\section{Formas arbitrarias y ruido}
+Usaremos dos medias lunas con 20 puntos de ruido uniforme agregados.
+
+\cod{18_comparacion}{K-Means frente a DBSCAN, evaluados con ARI sobre los 400 puntos de las lunas.}
+\figura{f18_dbscan}{K-Means corta las lunas con una recta; DBSCAN recupera su forma y marca puntos aislados como ruido.}
+\cod{18_tipos}{Puntos núcleo, frontera y ruido.}
+
+DBSCAN detecta 15 de los 20 puntos añadidos; los otros cinco cayeron por azar cerca de las lunas. Además, un punto de las lunas quedó marcado como ruido.
+
+\section{Elección de los parámetros}
+Una regla práctica es fijar MinPts $\ge$ dimensión $+1$ (4 o 5 en dos dimensiones) y graficar, para cada punto, la distancia a su $k$-ésimo vecino ($k=$ MinPts $-1$), ordenada de menor a mayor. Eps se elige cerca del ``codo'' donde la curva crece bruscamente, que separa los puntos de regiones densas de los aislados.
+
+\cod{18_kdist}{Percentiles de la 4-distancia y sensibilidad a Eps.}
+
+\begin{interpretacion}El 95\,\% de los puntos tiene su cuarto vecino a menos de 0.16, y el percentil 98 salta a 0.39: Eps $\approx0.15$ queda justo antes del salto. Con Eps $=0.05$ casi todo es ruido y aparecen 22 microgrupos; con Eps $\ge0.25$ las dos lunas se fusionan. DBSCAN es robusto en formas, pero muy sensible a Eps.\end{interpretacion}
+
+\section{Limitaciones}
+Un solo valor de Eps no funciona bien si los grupos tienen densidades muy distintas (HDBSCAN y OPTICS abordan ese caso). En alta dimensión, las distancias pierden contraste y la densidad es difícil de definir.
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item No escalar las variables antes de calcular vecindades.
+\item Eliminar automáticamente los puntos de ruido: pueden ser los casos más interesantes.
+\item Comparar ARI incluyendo el ruido como si fuera un grupo más, sin aclararlo.
+\end{itemize}
+
+\section{Resumen}
+DBSCAN agrupa regiones densas, encuentra formas arbitrarias e identifica ruido. Requiere elegir Eps y MinPts; la gráfica de $k$-distancias es una guía útil.
+
+\input{ejercicios/ej18}
+\material{18\_dbscan.ipynb}

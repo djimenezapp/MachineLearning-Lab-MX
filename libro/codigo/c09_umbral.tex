@@ -1,0 +1,14 @@
+\begin{codigo}
+# Si el costo de no detectar un tumor maligno (clase 0) es alto, se exige más
+# certeza para declarar 'benigno'.
+for u in [0.5, 0.8, 0.95]:
+    pr = (p >= u).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_te, pr).ravel()
+    print(f"umbral {u:.2f}: malignos clasificados como benignos = {fp:2d}, "
+          f"benignos enviados a revisión = {fn:2d}")
+\end{codigo}
+\begin{salida}
+umbral 0.50: malignos clasificados como benignos =  1, benignos enviados a revisión =  1
+umbral 0.80: malignos clasificados como benignos =  1, benignos enviados a revisión =  6
+umbral 0.95: malignos clasificados como benignos =  0, benignos enviados a revisión = 21
+\end{salida}

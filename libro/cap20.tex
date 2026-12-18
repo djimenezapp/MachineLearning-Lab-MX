@@ -1,0 +1,60 @@
+\chapter{Reducción de dimensionalidad y PCA}
+\begin{objetivos}
+\item Obtener las componentes principales a partir de la matriz de covarianza.
+\item Interpretar la varianza explicada y elegir el número de componentes.
+\item Reconocer el efecto de la escala y usar PCA dentro de un pipeline.
+\end{objetivos}
+
+\section{Motivación}
+Con muchas variables, los datos son difíciles de visualizar, los modelos basados en distancias se degradan y las variables suelen ser redundantes. La reducción de dimensionalidad busca una representación con pocas variables que conserve la mayor parte de la información.
+
+\section{Componentes principales}
+Sea $\vec Z$ la matriz de datos centrados (y, de preferencia, estandarizados) y $\vec S=\frac{1}{n-1}\vec Z^\top\vec Z$ su matriz de covarianza. La primera componente principal es la dirección unitaria $\vec w_1$ de máxima varianza:
+\[ \vec w_1=\argmax_{\lVert\vec w\rVert=1}\ \vec w^\top\vec S\,\vec w . \]
+La solución es el vector propio de $\vec S$ con mayor valor propio $\lambda_1$, y la varianza capturada es justamente $\lambda_1$. Las siguientes componentes son los demás vectores propios, ortogonales entre sí, en orden decreciente de $\lambda$~\cite{jolliffe}. La proporción de varianza explicada por la componente $k$ es $\lambda_k/\sum_j\lambda_j$. En la práctica se calcula mediante la descomposición en valores singulares de $\vec Z$.
+
+\section{Ejemplo básico: dos variables casi redundantes}
+Cinco estudiantes con horas de estudio $(2,3,4,5,6)$ y calificación $(3,4,6,6,8)$.
+
+\paragraph{Paso 1. Centrar.} Medias: 4 horas y 5.4 de calificación.
+\paragraph{Paso 2. Covarianza.} $s^2_{\text{horas}}=2.5$, $s^2_{\text{calif}}=3.8$ y $s_{\text{horas,calif}}=3.0$:
+\[ \vec S=\begin{pmatrix}2.5&3.0\\3.0&3.8\end{pmatrix}. \]
+\paragraph{Paso 3. Valores propios.} En una matriz de $2\times2$, $\lambda=\frac{\mathrm{tr}}{2}\pm\sqrt{\frac{\mathrm{tr}^2}{4}-\det}$, con $\mathrm{tr}=6.3$ y $\det=2.5(3.8)-3^2=0.5$. Resultan $\lambda_1=6.220$ y $\lambda_2=0.080$.
+\paragraph{Paso 4. Interpretar.} La primera componente explica $6.220/6.3=98.7\,\%$ de la varianza; su dirección $(0.63,0.78)$ combina ambas variables y puede leerse como ``esfuerzo y desempeño''. Una sola variable resume casi toda la información.
+
+\cod{20_basico}{Verificación del ejemplo básico.}
+
+\subsection{Lectura estadística: covarianza y correlación}
+La correlación de Pearson es la covarianza estandarizada: $r=s_{xy}/(s_xs_y)=3/\sqrt{2.5\times3.8}=0.973$. Hacer PCA sobre la matriz de correlación equivale a estandarizar antes: sus valores propios suman el número de variables (aquí 2) y, para dos variables, valen $1\pm|r|$.
+\cod{20_estadistica}{Correlación y PCA sobre la matriz de correlación.}
+Con variables en unidades comparables (horas y calificación de 0 a 10), ambos enfoques dan casi la misma proporción explicada (98.7\,\%). En \texttt{wine}, donde las unidades difieren, la diferencia es enorme, como se ve más adelante.
+
+\section{Ejemplo con \texttt{wine}}
+\cod{20_manual}{PCA con la descomposición en valores y vectores propios.}
+\cod{20_sklearn}{Verificación con scikit-learn y número de componentes.}
+\figura{f20_pca}{Izquierda: varianza explicada por componente y acumulada. Derecha: los 178 vinos proyectados en las dos primeras componentes.}
+
+Con dos componentes (55\,\% de la varianza) los tres cultivares ya se distinguen visualmente, aunque PCA nunca usó las etiquetas.
+
+\section{La escala importa}
+\cod{20_escala}{PCA sin estandarizar.}
+Sin estandarizar, \texttt{proline}, cuya varianza es varios órdenes de magnitud mayor que la de las demás variables, forma por sí sola la primera componente. Se estandariza cuando las variables están en unidades distintas.
+
+\section{PCA como preprocesamiento}
+\cod{20_digits}{Exactitud de clasificación en \texttt{digits} según el número de componentes.}
+
+\begin{interpretacion}Las imágenes de dígitos tienen 64 píxeles. Con 20 componentes se conserva casi toda la exactitud (0.899 frente a 0.920) usando menos de un tercio de las variables. Con 2 componentes la exactitud cae a 0.535: una proyección útil para graficar no siempre es suficiente para clasificar. El PCA va dentro del pipeline para no filtrar información de validación.\end{interpretacion}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ajustar el PCA con todos los datos antes de partir.
+\item Suponer que las componentes de mayor varianza son las más útiles para predecir: PCA no considera la respuesta.
+\item Interpretar componentes sin examinar sus cargas (\texttt{components\_}).
+\item Usar PCA cuando las relaciones son no lineales; en ese caso existen t-SNE, UMAP o PCA con kernel.
+\end{itemize}
+
+\section{Resumen}
+PCA encuentra direcciones ortogonales de máxima varianza mediante los vectores propios de la covarianza. Sirve para visualizar, comprimir y reducir ruido, siempre con atención a la escala.
+
+\input{ejercicios/ej20}
+\material{20\_pca.ipynb}

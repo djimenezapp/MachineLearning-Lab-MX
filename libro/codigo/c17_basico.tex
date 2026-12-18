@@ -1,0 +1,12 @@
+\begin{codigo}
+import numpy as np
+from scipy.cluster.hierarchy import linkage
+x = np.array([[1], [2], [4], [7], [11]])
+for metodo in ["single", "complete"]:
+    Z = linkage(x, method=metodo)
+    print(metodo, [(int(a) + 1, int(b) + 1, float(d)) for a, b, d, _ in Z])
+\end{codigo}
+\begin{salida}
+single [(1, 2, 1.0), (3, 6, 2.0), (4, 7, 3.0), (5, 8, 4.0)]
+complete [(1, 2, 1.0), (3, 6, 3.0), (4, 5, 4.0), (7, 8, 10.0)]
+\end{salida}

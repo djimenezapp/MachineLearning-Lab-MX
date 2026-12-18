@@ -1,0 +1,12 @@
+\begin{codigo}
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+X, y = load_breast_cancer(return_X_y=True)   # y=1: benigno, y=0: maligno
+X_tr, X_te, y_tr, y_te = train_test_split(
+    X, y, test_size=0.25, stratify=y, random_state=42)
+print("Casos:", X.shape, " proporción benignos:", round(y.mean(), 3))
+\end{codigo}
+\begin{salida}
+Casos: (569, 30)  proporción benignos: 0.627
+\end{salida}

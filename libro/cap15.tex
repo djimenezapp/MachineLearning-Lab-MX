@@ -1,0 +1,76 @@
+\chapter{Evaluación y optimización de modelos}
+\begin{objetivos}
+\item Diseñar protocolos de validación cruzada, incluida la validación anidada.
+\item Reconocer y evitar la fuga de información.
+\item Elegir métricas adecuadas para clases desbalanceadas.
+\item Diagnosticar modelos con curvas de aprendizaje y de validación.
+\end{objetivos}
+
+\section{Tres papeles para los datos}
+El \emph{entrenamiento} ajusta parámetros; la \emph{validación} elige hiperparámetros y modelos; la \emph{prueba} estima el desempeño final y se usa una sola vez. La validación cruzada con $k$ pliegues divide el entrenamiento en $k$ partes, entrena $k$ veces dejando fuera una parte distinta y promedia~\cite{kohavi}. En clasificación se usa la versión estratificada, que conserva la proporción de clases en cada pliegue. Si hay grupos (varios registros por paciente) o tiempo, deben usarse \texttt{GroupKFold} o \texttt{TimeSeriesSplit}.
+
+\section{Ejemplo básico: métricas y pliegues con diez casos}
+Un modelo clasificó diez casos; los cuatro primeros son positivos.
+
+\begin{center}\small\begin{tabular}{lcccccccccc}\toprule Caso&1&2&3&4&5&6&7&8&9&10\\\midrule Real&1&1&1&1&0&0&0&0&0&0\\ Predicción&1&1&1&0&1&0&0&0&0&0\\\bottomrule\end{tabular}\end{center}
+
+\paragraph{Paso 1. Matriz de confusión.} VP $=3$ (casos 1–3), FN $=1$ (caso 4), FP $=1$ (caso 5) y VN $=5$.
+\paragraph{Paso 2. Métricas.} Exactitud $=8/10=0.80$; precisión $=3/(3+1)=0.75$; sensibilidad $=3/(3+1)=0.75$; $F_1=0.75$.
+\paragraph{Paso 3. Validación cruzada.} Con $k=5$ y sin barajar, cada pliegue reserva dos casos: el primero valida con los casos 1 y 2 y entrena con los otros ocho, y así sucesivamente. Cada caso se usa exactamente una vez para validar.
+
+\cod{15_basico}{Verificación del ejemplo básico.}
+
+Sin barajar, los pliegues 1 y 2 solo contienen positivos y los demás solo negativos. Por eso, con datos ordenados por clase, se usa \texttt{StratifiedKFold} con \texttt{shuffle=True}.
+
+\subsection{Lectura estadística: incertidumbre, pruebas y tamaño de muestra}
+Las métricas son estimaciones y llevan incertidumbre~\cite{bruce}.
+\begin{itemize}
+\item \textbf{Intervalo de confianza.} Una exactitud de 8/10 tiene un intervalo de Wilson del 49 al 94\,\%: diez casos no permiten afirmar casi nada.
+\item \textbf{Errores tipo I y II.} Un falso positivo de un clasificador es análogo al error tipo I de una prueba de hipótesis (rechazar $H_0$ cierta), y un falso negativo, al tipo II.
+\item \textbf{Prueba de McNemar}~\cite{mcnemar}. Para comparar dos clasificadores en el mismo conjunto de prueba solo importan los desacuerdos: $b$ casos que acierta solo A y $c$ que acierta solo B. Si los modelos fueran igual de buenos, $b$ seguiría una binomial $\mathrm{Bin}(b+c,0.5)$.
+\item \textbf{Pruebas múltiples.} Probar muchas configuraciones aumenta la probabilidad de encontrar una ``significativa'' por azar. La corrección de Bonferroni divide $\alpha$ entre el número de pruebas. Es el mismo fenómeno que sesga hacia arriba el mejor puntaje de \texttt{GridSearchCV}.
+\item \textbf{Tamaño de muestra.} Para estimar una proporción $p$ con margen $e$ al 95\,\% se requieren $n\approx1.96^2p(1-p)/e^2$ casos.
+\end{itemize}
+\cod{15_estadistica}{Intervalo, McNemar, pruebas múltiples y tamaño de muestra.}
+Con 15 contra 5 desacuerdos, $p=0.041$: A es mejor al 5\,\%. Con 20 configuraciones, la probabilidad de al menos un falso hallazgo es 64\,\%. Y para medir una exactitud cercana a 0.90 con $\pm2$ puntos se necesitan unos 864 casos de prueba, muchos más de los que suelen reservarse.
+
+\section{Fuga de información}
+Hay fuga cuando información del conjunto de evaluación influye en el entrenamiento. El caso clásico es seleccionar variables con todos los datos y después validar~\cite{ambroise}. El siguiente experimento usa 100 observaciones con 5000 variables de \emph{ruido puro} y etiquetas al azar: ningún modelo puede superar 0.5 de exactitud.
+
+\cod{15_fuga}{Selección de variables fuera y dentro del pipeline.}
+
+\begin{interpretacion}Seleccionar las 20 variables más asociadas con la etiqueta antes de validar produce 0.87 de exactitud en datos sin ninguna señal. Dentro de un \texttt{Pipeline}, la selección se repite en cada pliegue solo con su entrenamiento y la estimación vuelve a 0.50. Toda transformación que aprende de los datos (escalado, imputación, selección, PCA) debe ir dentro del pipeline.\end{interpretacion}
+
+\section{Búsqueda de hiperparámetros y validación anidada}
+\texttt{GridSearchCV} prueba todas las combinaciones de una malla; \texttt{RandomizedSearchCV} muestrea combinaciones y es más eficiente con muchos hiperparámetros. El mejor puntaje de la búsqueda está sesgado hacia arriba, porque es el máximo de muchas estimaciones ruidosas~\cite{varma}. Para estimar sin sesgo el desempeño \emph{del procedimiento completo}, se anida la búsqueda dentro de otra validación cruzada.
+
+\cod{15_anidada}{Validación anidada de una SVM en Breast Cancer.}
+
+En este caso el sesgo es pequeño (0.974 frente a 0.960), pero crece con mallas grandes y conjuntos pequeños.
+
+\section{Clases desbalanceadas}
+\cod{15_desbalance}{Un problema con 3\,\% de positivos.}
+
+\begin{interpretacion}Sin pesos, el modelo alcanza 0.970 de exactitud prediciendo casi siempre la clase mayoritaria: su exactitud balanceada (promedio de la sensibilidad por clase) es 0.513. Con \texttt{class\_weight="balanced"} la exactitud cae a 0.822, pero la balanceada sube a 0.773. La precisión promedio (AP, área bajo la curva precisión-sensibilidad) es casi igual en ambos: el ponderado no mejora la capacidad de ordenar, solo mueve el umbral.\end{interpretacion}
+
+Para problemas desbalanceados conviene reportar la matriz de confusión, la exactitud balanceada, F1 y la curva precisión-sensibilidad, y elegir el umbral según los costos.
+
+\section{Curvas de aprendizaje y de validación}
+Una curva de aprendizaje muestra el desempeño contra el tamaño del entrenamiento: si ambas curvas son bajas, hay sesgo; si están separadas, varianza, y más datos pueden ayudar. Una curva de validación lo muestra contra un hiperparámetro (figura~\ref{fig:f15}).
+
+\cod{15_curva}{Curva de aprendizaje de la SVM.}
+\begin{figure}[htbp]\centering\includegraphics[width=0.75\linewidth]{figuras/f15_validacion}\caption{Curva de validación de $C$ para una SVM RBF en Breast Cancer; la banda es $\pm1$ desviación estándar.}\label{fig:f15}\end{figure}
+
+\section{Errores frecuentes}
+\begin{itemize}
+\item Ajustar el escalador o el selector de variables con todos los datos.
+\item Reportar el mejor puntaje de \texttt{GridSearchCV} como desempeño esperado.
+\item Usar validación cruzada aleatoria con datos temporales o agrupados.
+\item Volver a la malla después de ver el resultado de prueba.
+\end{itemize}
+
+\section{Resumen}
+Una evaluación confiable separa entrenamiento, validación y prueba, encapsula todo preprocesamiento en un pipeline, usa validación anidada cuando se optimiza mucho y elige métricas acordes al problema.
+
+\input{ejercicios/ej15}
+\material{15\_evaluacion\_optimizacion.ipynb}

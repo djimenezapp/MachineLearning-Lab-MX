@@ -1,0 +1,13 @@
+\begin{codigo}
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+Xi, yi = load_iris(return_X_y=True)
+mask = yi < 2                                  # setosa vs versicolor: separables
+Xs = StandardScaler().fit_transform(Xi[mask][:, [0, 2]])
+ys = np.where(yi[mask] == 0, -1, 1)
+p = Perceptron(eta=0.1).fit(Xs, ys)
+print("Errores por época:", p.errores, " exactitud:", (p.predict(Xs) == ys).mean())
+\end{codigo}
+\begin{salida}
+Errores por época: [3, 0]  exactitud: 1.0
+\end{salida}
